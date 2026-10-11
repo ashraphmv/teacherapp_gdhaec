@@ -103,3 +103,5 @@ Then in `Index.html`, use `<?= startPage ?>` to open that tab when the page load
 The same site can be wrapped with https://www.pwabuilder.com → Android. Upload the
 `assetlinks.json` it gives you to `.well-known/assetlinks.json` in this folder.
 Not needed for the Chrome install route above.
+
+****

@@ -90,7 +90,7 @@
       ux_mode: "popup"
     });
     var slot = $("gsi-btn"); slot.innerHTML = "";
-    google.accounts.id.renderButton(slot, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(340, Math.max(240, slot.clientWidth || 300)) });
+    google.accounts.id.renderButton(slot, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 280 });
     google.accounts.id.prompt();
   }
 

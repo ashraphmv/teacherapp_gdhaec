@@ -32,17 +32,16 @@
 
   <!-- SIGN-IN -->
   <section class="view signin" id="v-signin" hidden>
-    <svg class="hex" aria-hidden="true"><use href="#hexes"/></svg>
-    <img class="signin-logo" src="icons/logo-white.png" alt="GDh. Atoll Education Centre logo" width="88" height="81">
-    <div class="signin-body">
-      <h1>Teacher <b>Connect</b></h1>
-      <p class="signin-sub">Everything you need for your classes and your team in one place.</p>
-      <div id="gsi-btn" class="gsi-slot"></div>
-      <button type="button" class="setup-btn" id="setup-btn" hidden>Continue (setup mode)</button>
-      <p class="err" id="signin-err" role="alert" hidden></p>
-      <p class="signin-note" id="signin-note">Use your <b>@gdhaec.edu.mv</b> school account</p>
-      <p class="signin-note" id="setup-note" hidden>Setup mode: Google sign-in is not configured yet. Add your Client ID in <code>config.js</code>.</p>
-    </div>
+    <svg class="hex hex-a" aria-hidden="true"><use href="#hexes"/></svg>
+    <svg class="hex hex-b" aria-hidden="true"><use href="#hexes"/></svg>
+    <img class="signin-logo" src="icons/logo.png" alt="GDh. Atoll Education Centre logo" width="120" height="120">
+    <h1 class="wm wm-dark"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span></h1>
+    <p class="signin-sub">Everything you need for your classes and your team in one place.</p>
+    <div id="gsi-btn" class="gsi-slot"></div>
+    <button type="button" class="setup-btn" id="setup-btn" hidden>Continue (setup mode)</button>
+    <p class="signin-note" id="signin-note">Use your <b>@gdhaec.edu.mv</b> school account.</p>
+    <p class="err" id="signin-err" role="alert" hidden></p>
+    <p class="setup-note" id="setup-note" hidden>Setup mode: Google sign-in is not configured yet. Add your Client ID in <code>config.js</code>.</p>
   </section>
 
   <!-- APPS -->

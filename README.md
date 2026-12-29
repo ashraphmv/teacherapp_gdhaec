@@ -13,7 +13,7 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 
 **To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the two `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.
 
-**To add an app**, copy one of the blocks under `modules` in `config.js`, then change its `id`, name, `line`, description and `url`.
+**To add an app**, copy one of the blocks under `modules` in `config.js`, then change its `id`, name, description and `url`.
 
 ---
 

@@ -147,7 +147,7 @@
     $("apps").innerHTML = (cfg.modules || []).filter(function (m) { return !m.soon; }).map(function (m) {
       return '<button type="button" class="tile" data-sheet="' + esc(m.id) + '">' +
         '<span class="ic c-' + esc(m.colour) + '">' + (ICONS[m.icon] || "") + '</span>' +
-        '<span class="tx"><b>' + esc(m.short || m.name) + '</b><span>' + esc(m.line || m.audience) + '</span></span></button>';
+        '<span class="lbl">' + esc(m.short || m.name) + '</span></button>';
     }).join("");
   }
 

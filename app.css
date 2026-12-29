@@ -38,21 +38,26 @@ svg{width:22px;height:22px;flex:none}
 .body{flex:1;width:100%;max-width:872px;margin:0 auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:24px}
 
 /* Apps */
-.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;min-height:118px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-align:left}
-.tile:active{background:#EAF3F9}
-.tile b{display:block;font-weight:600;font-size:15px;line-height:1.25}
-.tile .tx span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+.body h2{font:600 12px var(--body);letter-spacing:.02em;color:#5A6B7A;margin:0 0 10px}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 6px 10px;border:1px solid #E1E9F0;border-radius:16px;background:var(--surface);text-align:center;transition:transform .1s ease}
+.tile:active{transform:scale(.95)}
+.tile .ic{width:44px;height:44px;border-radius:14px}
+.tile .ic svg{width:22px;height:22px}
+.tile .lbl{display:flex;align-items:center;min-height:2.4em;font-size:12px;font-weight:600;line-height:1.2}
 @media (hover:hover){.tile:hover{border-color:#9CBDD3}.acts button:hover{background:#EAF3F9}}
 .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
 .ic svg{width:21px;height:21px}
-.c-sky{background:#DCEFFA;color:var(--blue)}
-.c-green{background:#DDF0EC;color:#17635A}
-.c-amber{background:#FBEBC5;color:#6B4C05}
-.c-navy{background:#E2EAF2;color:var(--navy)}
-.c-red{background:#F9E1DC;color:#8E2716}
+.c-sky{background:#E3F5FD;color:#0A6FB0}
+.c-green{background:#E3F3E7;color:#127A2C}
+.c-amber{background:#FBF1DA;color:#C98A06}
+.c-navy{background:#E3EBF2;color:#0B3F66}
+.c-red{background:#FCE8E6;color:#D0261F}
 
-.motto{margin-top:auto;padding-top:8px;text-align:center;font:600 13px var(--display);color:var(--blue)}
+.motto{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:10px;justify-content:center;font:600 11px var(--display);letter-spacing:.32em;text-transform:uppercase}
+.motto::before,.motto::after{content:"";height:1px;flex:0 1 46px;background:linear-gradient(90deg,transparent,#12AEEF)}
+.motto::after{background:linear-gradient(90deg,#127A2C,transparent)}
+.motto span{background:linear-gradient(90deg,#0A6FB0,#127A2C);-webkit-background-clip:text;background-clip:text;color:transparent;padding-left:.32em}
 
 /* Install banner */
 .install{background:#E4F1FA;color:var(--navy);border-radius:16px;padding:8px 6px 8px 16px;display:flex;align-items:center;gap:8px;font-size:14px}
@@ -111,8 +116,8 @@ svg{width:22px;height:22px;flex:none}
 
 /* Tablets and computers */
 @media (min-width:720px){
-  .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tile{min-height:136px;padding:16px}
+  .tile{padding:20px 12px 16px}
+  .tile .lbl{font-size:14px}
   .sheet{bottom:auto;top:50%;transform:translateY(-50%);border-radius:26px;animation:none}
 }
-@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.tile{transition:none}}

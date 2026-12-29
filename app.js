@@ -135,11 +135,22 @@
     var a = $("p-portal"); a.href = cfg.portalUrl || "#"; a.textContent = "Open teacherconnect";
   }
 
+  // The small label beside the time: weekend, holiday (from config.js) or school day.
+  function dayLabel(d) {
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var iso = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    var hol = (cfg.holidays || []).filter(function (x) { return iso >= x.from && iso <= (x.to || x.from); })[0];
+    if (hol) return hol.label || "Holiday";
+    return d.getDay() === 5 || d.getDay() === 6 ? "Weekend" : "School day";
+  }
+
   function tick() {
     var s = getSession(), d = new Date(), h = d.getHours();
     var first = s && !s.setup ? (s.given || String(s.name || "").split(" ")[0]) : "";
-    $("day").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
     $("greet").textContent = (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "");
+    $("m-date").textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    $("m-time").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    $("m-day").textContent = dayLabel(d);
   }
 
   function renderHome() {

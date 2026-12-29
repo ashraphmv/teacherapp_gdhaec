@@ -26,6 +26,12 @@ window.TC_CONFIG = {
   /* Help shown on the Profile screen. */
   supportText: "ICT unit",
 
+  /* School holidays, so the label at the top doesn't say "School day".
+     Dates are year-month-day. Leave out "to" for a single day. */
+  holidays: [
+    { from: "2026-12-18", to: "2027-01-16", label: "Holiday" }
+  ],
+
   /* The + button. "moduleId/linkId" opens that link, "moduleId" opens the module.
      label = the words teachers see. Modules marked soon are skipped. */
   quickActions: [

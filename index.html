@@ -32,6 +32,7 @@
 
   <!-- SIGN-IN -->
   <section class="view signin" id="v-signin" hidden>
+    <svg class="hex" aria-hidden="true"><use href="#hexes"/></svg>
     <img class="signin-logo" src="icons/logo-white.png" alt="GDh. Atoll Education Centre logo" width="88" height="81">
     <div class="signin-body">
       <h1>Teacher <b>Connect</b></h1>
@@ -47,13 +48,14 @@
   <!-- APPS -->
   <section class="view" id="v-home" hidden>
     <header class="head">
+      <svg class="hex hex-head" aria-hidden="true"><use href="#hexes"/></svg>
       <div class="hbar">
-        <img src="icons/logo-white.png" alt="" width="33" height="30">
-        <div class="wm">Teacher <b>Connect</b></div>
+        <div class="logo-tile"><img src="icons/logo-white.png" alt="" width="30" height="30"></div>
+        <div class="wm"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span><small>Staff portal</small></div>
         <button type="button" class="avatar-btn" data-go="profile" aria-label="Your profile"><span class="avatar" id="head-avatar"></span></button>
       </div>
-      <h1 class="day" id="day"></h1>
-      <p class="greet" id="greet"></p>
+      <h1 class="greet" id="greet">Hello</h1>
+      <div class="meta"><span id="m-date"></span><span id="m-time"></span><span class="day" id="m-day"></span></div>
     </header>
     <main class="body">
       <div class="install" id="install" hidden>
@@ -68,11 +70,11 @@
 
   <!-- PROFILE -->
   <section class="view" id="v-profile" hidden>
-    <header class="head">
+    <header class="head head-small">
+      <svg class="hex hex-head" aria-hidden="true"><use href="#hexes"/></svg>
       <div class="hbar">
-        <img src="icons/logo-white.png" alt="" width="33" height="30">
-        <div class="wm">Teacher <b>Connect</b></div>
-        
+        <div class="logo-tile"><img src="icons/logo-white.png" alt="" width="30" height="30"></div>
+        <div class="wm"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span><small>Staff portal</small></div>
       </div>
     </header>
     <main class="body">
@@ -103,6 +105,14 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="hexes" viewBox="0 0 170 150"><g fill="none" stroke="#7FD3F7" stroke-width="1.5">
+      <path d="M60 5 90 22v34L60 73 30 56V22z"/><path d="M120 39 150 56v34l-30 17-30-17V56z"/><path d="M60 77 90 94v34l-30 17-30-17V94z"/></g>
+      <path d="M120 39 150 56v34l-30 17-30-17V56z" fill="#7FD3F7" opacity=".35"/></symbol>
+  </defs>
+</svg>
 
 <script src="config.js"></script>
 <script src="app.js?v=2.0.0"></script>

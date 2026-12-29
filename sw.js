@@ -1,16 +1,19 @@
 /* Teacher Connect service worker.
    For a new version, change the number in three places: here,
-   at the top of app.js, and in the two "?v=" links in index.html. */
-var APP_VERSION = "2.0.0";
+   at the top of app.js, and in the three "?v=" links in index.html. */
+var APP_VERSION = "2.0.1";
 var CACHE = "tc-" + APP_VERSION;
 var SHELL = [
-  "./", "index.html", "app.css?v=" + APP_VERSION, "app.js?v=" + APP_VERSION, "config.js", "manifest.webmanifest",
+  "./", "index.html", "app.css?v=" + APP_VERSION, "app.js?v=" + APP_VERSION, "config.js?v=" + APP_VERSION, "manifest.webmanifest",
   "icons/logo.png", "icons/logo-white.png", "icons/icon-192.png", "icons/icon-512.png",
   "icons/favicon-32.png", "icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { 
+    // "reload" skips the browser's own saved copies, so a phone never mixes old and new files.
+    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); }));
+   }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", function (e) {
@@ -29,7 +32,7 @@ self.addEventListener("fetch", function (e) {
 
   // Page and settings: network first so changes show up, cache as offline fallback.
   if (req.mode === "navigate" || url.pathname.endsWith("config.js")) {
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
       var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req.mode === "navigate" ? "index.html" : req, copy); });
       return res;
     }).catch(function () { return caches.match(req.mode === "navigate" ? "index.html" : req); }));

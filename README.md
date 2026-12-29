@@ -11,7 +11,7 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 - **Website** opens teacherconnect.gdhaec.edu.mv. Item Analysis and Report Cards are used from there, on a computer.
 - The app is hosted on GitHub Pages from the `main` branch. This repository is public, so never put student data, staff lists or passwords in it.
 
-**To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the two `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.
+**To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the three `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.
 
 **To add an app**, copy one of the blocks under `modules` in `config.js`, then change its `id`, name, description and `url`.
 

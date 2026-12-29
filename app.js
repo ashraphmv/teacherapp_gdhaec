@@ -1,7 +1,7 @@
 /* Teacher Connect launcher. Settings live in config.js. */
 (function () {
   "use strict";
-  var APP_VERSION = "2.0.0";
+  var APP_VERSION = "2.0.1";
   var cfg = window.TC_CONFIG || {};
   var domain = String(cfg.schoolDomain || "").toLowerCase();
   var KEY = "tc.session", KEY_INSTALL = "tc.installDismissed";
@@ -104,7 +104,7 @@
       if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     current = name;
-    window.scrollTo(0, 0);
+    $("v-" + name).scrollTop = 0;
   }
 
   function route() {
@@ -167,7 +167,7 @@
   function reveal(btn, focusEl) {
     lastFocus = btn;
     $("scrim").hidden = false; $("sheet").hidden = false;
-    $("page").inert = true; document.body.classList.add("locked");
+    $("page").inert = true;
     $("sheet").scrollTop = 0;
     focusEl.focus({ preventScroll: true });
   }
@@ -202,7 +202,7 @@
   function closeSheet() {
     if ($("sheet").hidden) return;
     $("sheet").hidden = true; $("scrim").hidden = true;
-    $("page").inert = false; document.body.classList.remove("locked");
+    $("page").inert = false;
     if (lastFocus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
 

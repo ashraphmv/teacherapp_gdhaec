@@ -10,7 +10,6 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
-body.locked{overflow:hidden}
 h1,h2,h3,p{margin:0}
 h1,h2{font-family:var(--display);letter-spacing:-.015em}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -19,9 +18,10 @@ svg{width:22px;height:22px;flex:none}
 :focus-visible{outline:3px solid #3E9BD6;outline-offset:2px}
 [hidden]{display:none!important}
 
-.app,.page{min-height:100vh;min-height:100dvh}
-.page{display:flex;flex-direction:column}
-.view{flex:1;display:flex;flex-direction:column}
+/* The page fills exactly the space the phone gives the app; only the middle part scrolls. */
+.page{position:fixed;inset:0;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.view>*{flex-shrink:0}
 
 /* Header: gradient, hexagons and wordmark from version 1 */
 .hex{position:absolute;pointer-events:none}
@@ -74,7 +74,7 @@ svg{width:22px;height:22px;flex:none}
 .install .x{background:none;color:var(--navy);font-size:22px;font-weight:400}
 
 /* Bottom bar */
-.nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;justify-items:center;padding:7px max(8px,calc((100% - 520px)/2)) calc(9px + var(--sb));background:var(--surface);border-top:1px solid var(--line)}
+.nav{flex:none;display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;justify-items:center;padding:7px max(8px,calc((100% - 520px)/2)) calc(9px + var(--sb));background:var(--surface);border-top:1px solid var(--line)}
 .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:88px;min-height:50px;border:0;border-radius:14px;background:none;color:var(--muted);font-size:13px;font-weight:600}
 .nav button[aria-current="page"]{color:var(--blue)}
 .nav .plus{min-width:0;width:54px;height:54px;border-radius:18px;background:var(--blue);color:#fff}
@@ -97,7 +97,7 @@ svg{width:22px;height:22px;flex:none}
 .primary{min-height:52px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:16px}
 
 /* Sign-in */
-.signin{align-items:center;justify-content:center;gap:14px;padding:calc(32px + var(--st)) 28px calc(32px + var(--sb));position:relative;overflow:hidden;text-align:center;background:var(--surface);min-height:100vh;min-height:100dvh}
+.signin{align-items:center;justify-content:center;gap:14px;padding:calc(32px + var(--st)) 28px calc(32px + var(--sb));position:relative;overflow:hidden;text-align:center;background:var(--surface)}
 .hex-a{left:-30px;bottom:-20px;width:220px;height:190px;opacity:.5}
 .hex-b{right:-30px;top:calc(20px + var(--st));width:160px;height:140px;opacity:.4}
 .signin-logo{width:120px;height:120px;object-fit:contain;position:relative}

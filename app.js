@@ -1,13 +1,16 @@
 /* Teacher Connect launcher. Settings live in config.js. */
 (function () {
   "use strict";
-  var APP_VERSION = "1.0.2";
+  var APP_VERSION = "2.0.0";
   var cfg = window.TC_CONFIG || {};
   var domain = String(cfg.schoolDomain || "").toLowerCase();
   var KEY = "tc.session", KEY_INSTALL = "tc.installDismissed";
   var $ = function (id) { return document.getElementById(id); };
 
   var ICONS = {
+    people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6.5 1.5 1.5L8 5M4 16.5 5.5 18 8 15M12 7h8M12 17h8"/></svg>',
     calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -15,8 +18,6 @@
     sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>',
     globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
   };
-  var DOT = { sky: "var(--sky)", red: "var(--red)", green: "var(--green)", navy: "var(--navy)", amber: "var(--amber)" };
-
   /* ---------- storage (never throws) ---------- */
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -131,77 +132,88 @@
     $("p-email").textContent = s.setup ? "Setup mode (sign-in not configured)" : s.email;
     $("p-version").textContent = APP_VERSION;
     $("p-support").textContent = cfg.supportText || "";
-    var a = $("p-portal"); a.href = cfg.portalUrl || "#"; a.textContent = String(cfg.portalUrl || "").replace(/^https?:\/\//, "");
+    var a = $("p-portal"); a.href = cfg.portalUrl || "#"; a.textContent = "Open teacherconnect";
+  }
+
+  // The small label beside the time: weekend, holiday (from config.js) or school day.
+  function dayLabel(d) {
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var iso = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    var hol = (cfg.holidays || []).filter(function (x) { return iso >= x.from && iso <= (x.to || x.from); })[0];
+    if (hol) return hol.label || "Holiday";
+    return d.getDay() === 5 || d.getDay() === 6 ? "Weekend" : "School day";
   }
 
   function tick() {
-    var s = getSession(), d = new Date(), h = d.getHours(), wd = d.getDay();
-    var first = s ? (s.given || String(s.name || "").split(" ")[0]) : "";
-    $("greet").textContent = (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (first && !(s && s.setup) ? ", " + first : "");
+    var s = getSession(), d = new Date(), h = d.getHours();
+    var first = s && !s.setup ? (s.given || String(s.name || "").split(" ")[0]) : "";
+    $("greet").textContent = (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "");
     $("m-date").textContent = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
     $("m-time").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    $("m-day").textContent = (wd === 5 || wd === 6) ? "Weekend" : "School day";
+    $("m-day").textContent = dayLabel(d);
   }
 
   function renderHome() {
     tick();
-    // featured
-    var f = cfg.featured, fm = f && mod(f.module);
-    if (fm && !fm.soon) {
-      $("feat").hidden = false;
-      $("feat-ic").className = "ic c-" + fm.colour; $("feat-ic").innerHTML = ICONS[fm.icon] || "";
-      $("feat-title").textContent = f.title; $("feat-sub").textContent = f.subtitle || ""; $("feat-cta").textContent = f.button || "Open";
-      $("feat").onclick = function () { openLink(f.module, f.link); };
-    } else $("feat").hidden = true;
-
-    // tiles
-    var html = (cfg.modules || []).map(function (m) {
-      return '<button class="tile' + (m.soon ? " soon" : "") + '" type="button" data-sheet="' + esc(m.id) + '">' +
-        '<span class="ic c-' + esc(m.colour) + '">' + (ICONS[m.icon] || "") + "</span>" +
-        '<span class="lbl">' + esc(m.short || m.name) + "</span>" +
-        (m.soon ? '<span class="pill-soon">Coming soon</span>' : "") + "</button>";
-    }).join("");
-    html += '<button class="tile" type="button" data-portal="1"><span class="ic c-grey">' + ICONS.globe + '</span><span class="lbl">Portal Website</span></button>';
-    $("grid").innerHTML = html;
-
-    // quick actions
-    $("quick").innerHTML = (cfg.quickActions || []).map(function (q) {
-      var b = q.split("/"), m = mod(b[0]); if (!m || m.soon) return "";
-      var l = (m.links || []).filter(function (x) { return x.id === b[1]; })[0]; if (!l) return "";
-      return '<button type="button" data-open="' + esc(q) + '"><i style="background:' + (DOT[m.colour] || "var(--sky)") + '"></i>' + esc(l.label) + "</button>";
+    $("apps").innerHTML = (cfg.modules || []).filter(function (m) { return !m.soon; }).map(function (m) {
+      return '<button type="button" class="tile" data-sheet="' + esc(m.id) + '">' +
+        '<span class="ic c-' + esc(m.colour) + '">' + (ICONS[m.icon] || "") + '</span>' +
+        '<span class="lbl">' + esc(m.short || m.name) + '</span></button>';
     }).join("");
   }
 
   /* ---------- sheet ---------- */
   var lastFocus = null;
-  function openSheet(id, btn) {
-    var m = mod(id); if (!m) return;
+  function reveal(btn, focusEl) {
     lastFocus = btn;
-    var ic = $("sh-ic"); ic.className = "ic c-" + m.colour; ic.innerHTML = ICONS[m.icon] || "";
-    $("sh-name").textContent = m.name; $("sh-aud").textContent = m.audience || ""; $("sh-desc").textContent = m.description || "";
-    var links = m.links || [];
-    $("sh-soon").hidden = !m.soon;
-    $("sh-h3").hidden = !!m.soon || !links.length;
-    $("sh-note").textContent = m.note ? "· " + m.note : "";
-    var box = $("sh-links"); box.hidden = !!m.soon || !links.length;
-    box.innerHTML = links.map(function (l) { return '<button type="button" data-open="' + esc(m.id + "/" + l.id) + '">' + esc(l.label) + "</button>"; }).join("");
-    var open = $("sh-open");
-    open.disabled = !!m.soon;
-    open.textContent = m.soon ? "Available soon" : "Open " + m.name;
-    open.onclick = m.soon ? null : function () { openLink(m.id); };
     $("scrim").hidden = false; $("sheet").hidden = false;
-    open.focus();
+    $("page").inert = true; document.body.classList.add("locked");
+    $("sheet").scrollTop = 0;
+    focusEl.focus({ preventScroll: true });
   }
+
+  function actRow(open, label, icon, colour) {
+    return '<button type="button" data-open="' + esc(open) + '"><span class="ic c-' + esc(colour) + '">' + (ICONS[icon] || "") + "</span><span>" + esc(label) + "</span></button>";
+  }
+
+  function openSheet(id, btn) {
+    var m = mod(id); if (!m || m.soon) return;
+    $("sh-name").textContent = m.name;
+    $("sh-sub").textContent = m.description || "";
+    $("sh-acts").innerHTML = (m.links || []).map(function (l) { return actRow(m.id + "/" + l.id, l.label, m.icon, m.colour); }).join("");
+    var open = $("sh-open");
+    open.hidden = false;
+    open.textContent = "Open " + (m.short || m.name);
+    open.onclick = function () { openLink(m.id); };
+    reveal(btn, open);
+  }
+
+  function openPlus(btn) {
+    $("sh-name").textContent = "Quick actions";
+    $("sh-sub").textContent = "Go straight to the right app";
+    $("sh-open").hidden = true;
+    $("sh-acts").innerHTML = (cfg.quickActions || []).map(function (q) {
+      var m = mod(String(q.open).split("/")[0]);
+      return m && !m.soon ? actRow(q.open, q.label, q.icon || m.icon, m.colour) : "";
+    }).join("");
+    reveal(btn, $("sh-x"));
+  }
+
   function closeSheet() {
     if ($("sheet").hidden) return;
     $("sheet").hidden = true; $("scrim").hidden = true;
-    if (lastFocus) { try { lastFocus.focus(); } catch (e) {} }
+    $("page").inert = false; document.body.classList.remove("locked");
+    if (lastFocus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   /* ---------- opening modules ---------- */
   function goTo(url) {
     if (isStandalone()) window.location.href = url;          // installed app: opens in the in-app browser panel
-    else { var w = window.open(url, "_blank", "noopener"); if (!w) window.location.href = url; }
+    else {
+      // No "noopener" here: with it, window.open always returns null and the app itself would leave too.
+      var w = window.open(url, "_blank");
+      if (w) { try { w.opener = null; } catch (e) {} } else window.location.href = url;
+    }
   }
   function openLink(modId, linkId) {
     var m = mod(modId);
@@ -241,6 +253,8 @@
     if ((t = e.target.closest("[data-go]"))) { show(t.dataset.go); return; }
   });
   $("scrim").addEventListener("click", closeSheet);
+  $("sh-x").addEventListener("click", closeSheet);
+  $("nav-plus").addEventListener("click", function () { openPlus($("nav-plus")); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
   $("nav-web").addEventListener("click", function () { goTo(cfg.portalUrl); });
   $("setup-btn").addEventListener("click", function () { startSession({ name: "Setup mode", setup: true }); });

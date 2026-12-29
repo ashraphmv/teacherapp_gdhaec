@@ -1,8 +1,8 @@
 /* =====================================================================
    Teacher Connect — settings
    This is the ONLY file you normally need to edit.
-   After editing, upload it to Plesk again and bump APP_VERSION in sw.js
-   so phones pick up the change.
+   After editing it on GitHub, commit the change. Phones pick it up the
+   next time the app is opened.
    ===================================================================== */
 
 window.TC_CONFIG = {
@@ -20,18 +20,27 @@ window.TC_CONFIG = {
   /* Days before a teacher must sign in again on the same phone. */
   sessionDays: 30,
 
-  /* The portal website (opened from the Website tab and the last tile). */
+  /* The portal website (opened from the Website tab and Profile). */
   portalUrl: "https://teacherconnect.gdhaec.edu.mv",
 
   /* Help shown on the Profile screen. */
   supportText: "ICT unit",
 
-  /* Big card at the top of the home screen. Points at a module + link id below. */
-  featured: { module: "attendance", link: "register",
-              title: "Daily register", subtitle: "Mark today's class register at Period 0", button: "Mark" },
+  /* School holidays, so the label at the top doesn't say "School day".
+     Dates are year-month-day. Leave out "to" for a single day. */
+  holidays: [
+    { from: "2026-12-18", to: "2027-01-16", label: "Holiday" }
+  ],
 
-  /* Quick-action chips under the tiles: "moduleId/linkId". */
-  quickActions: ["attendance/register", "me/observations", "shine/myshine", "shine/badges"],
+  /* The + button. "moduleId/linkId" opens that link, "moduleId" opens the module.
+     label = the words teachers see. Modules marked soon are skipped. */
+  quickActions: [
+    { open: "attendance/register",      label: "Mark attendance",          icon: "calendar" },
+    { open: "attendance/substitutions", label: "See substitutions",        icon: "people" },
+    { open: "me/observations",          label: "Observations and reviews", icon: "eye" },
+    { open: "me/reflection",            label: "Write a reflection",       icon: "book" },
+    { open: "shine/myshine",            label: "My Shine",                 icon: "sparkle" }
+  ],
 
   /* ---------------------------------------------------------------
      MODULES
@@ -42,9 +51,9 @@ window.TC_CONFIG = {
              open the module's main page.
      deepLink = "page" makes quick links open …/exec?page=<link id>,
              so the module can jump straight to that screen.
-     soon  = true shows "Coming soon" and blocks opening.
+     soon  = true hides a module until it is ready.
      colour: sky | red | green | navy | amber
-     icon:   calendar | heart | eye | file | sparkle
+     icon:   calendar | heart | eye | file | sparkle | people | book | list
      --------------------------------------------------------------- */
   modules: [
     {
@@ -55,20 +64,8 @@ window.TC_CONFIG = {
       links: [
         { id: "register",      label: "Daily register" },
         { id: "lessons",       label: "Lesson marking" },
-        { id: "substitutions", label: "Substitutions" },
+        { id: "substitutions", label: "Substitution" },
         { id: "insights",      label: "Insights" }
-      ]
-    },
-    {
-      id: "care", name: "Student CARE", colour: "red", icon: "heart", soon: true,
-      audience: "Teachers · SMT · Counsellor",
-      description: "Raise a concern about a student in under a minute. SMT decide what each concern needs, then open a case with actions, regular reviews and a recorded outcome.",
-      url: "",
-      links: [
-        { id: "raise",   label: "Raise a concern" },
-        { id: "inbox",   label: "CARE inbox" },
-        { id: "actions", label: "My actions" },
-        { id: "cases",   label: "Cases" }
       ]
     },
     {
@@ -87,13 +84,6 @@ window.TC_CONFIG = {
       ]
     },
     {
-      id: "exam", name: "Exam", colour: "navy", icon: "file", soon: true,
-      audience: "Teachers · HoDs",
-      description: "Exam papers, marks and results analysis in one place.",
-      url: "",
-      links: []
-    },
-    {
       id: "shine", deepLink: "page", name: "Shine", colour: "amber", icon: "sparkle",
       audience: "All staff",
       description: "Earn Sparks for every All-In Week (no missed day) and Clockwork Week (on time every day). Collect badges for months, terms and streaks. No rankings: you compete with yourself.",
@@ -105,5 +95,8 @@ window.TC_CONFIG = {
         { id: "recognition", label: "Recognition wall" }
       ]
     }
+
+    /* Item Analysis and Report Cards are left out on purpose: they are
+       made for a computer and open from the Teacher Connect website. */
   ]
 };

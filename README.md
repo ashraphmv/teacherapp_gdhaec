@@ -4,6 +4,19 @@ The app is a small website (the "launcher") that teachers install on their phone
 It signs them in with their school Google account and opens your Apps Script modules.
 Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 
+## Version 2.0
+
+- **Apps** screen: Student Attendance, Monitoring & Evaluation and Shine. Apps still in progress are listed under "Being built".
+- **+ button**: quick actions, set in `quickActions` in `config.js`.
+- **Website** opens teacherconnect.gdhaec.edu.mv. Item Analysis and Report Cards are used from there, on a computer.
+- The app is hosted on GitHub Pages from the `main` branch. This repository is public, so never put student data, staff lists or passwords in it.
+
+**To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the two `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.
+
+**When an app under "Being built" is ready**, paste its web app address into `url` in `config.js`, delete `soon: true` and add a short `line`.
+
+---
+
 ## What's in this folder
 
 | File | What it is | Edit it? |
@@ -11,7 +24,7 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 | `config.js` | Module links, Google Client ID, quick actions | **Yes, this is the settings file** |
 | `index.html`, `app.css`, `app.js` | The app itself | No |
 | `manifest.webmanifest` | App name, icon, colours, long-press shortcuts | Only to rename the app |
-| `sw.js` | Makes it installable and quick to open | Change `APP_VERSION` after every update |
+| `sw.js` | Makes it installable and quick to open | Only the version number |
 | `.htaccess` | Forces HTTPS, sets file types | No |
 | `icons/`, `splash/` | App icon (logo on navy) and iPhone start screens | No |
 
@@ -74,9 +87,8 @@ account the default.
 
 ## Making changes later
 
-1. Edit `config.js` (or any file) and upload it.
-2. Open `sw.js`, change `APP_VERSION` (e.g. `1.0.0` → `1.0.1`), upload it.
-3. Phones pick up the change the next time the app is opened (sometimes the time after).
+1. On GitHub, open `config.js`, click the pencil, make the change and commit it.
+2. Phones pick it up the next time the app is opened. For changes to other files, follow "To release a new version" above.
 
 No reinstall is ever needed.
 

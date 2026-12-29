@@ -1,9 +1,10 @@
 /* Teacher Connect service worker.
-   Change APP_VERSION whenever you upload changed files, so phones refresh. */
-var APP_VERSION = "1.0.2";
+   For a new version, change the number in three places: here,
+   at the top of app.js, and in the two "?v=" links in index.html. */
+var APP_VERSION = "2.0.0";
 var CACHE = "tc-" + APP_VERSION;
 var SHELL = [
-  "./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest",
+  "./", "index.html", "app.css?v=" + APP_VERSION, "app.js?v=" + APP_VERSION, "config.js", "manifest.webmanifest",
   "icons/logo.png", "icons/logo-white.png", "icons/icon-192.png", "icons/icon-512.png",
   "icons/favicon-32.png", "icons/apple-touch-icon.png"
 ];

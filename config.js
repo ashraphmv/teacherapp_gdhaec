@@ -1,8 +1,8 @@
 /* =====================================================================
    Teacher Connect — settings
    This is the ONLY file you normally need to edit.
-   After editing, upload it to Plesk again and bump APP_VERSION in sw.js
-   so phones pick up the change.
+   After editing it on GitHub, commit the change. Phones pick it up the
+   next time the app is opened.
    ===================================================================== */
 
 window.TC_CONFIG = {
@@ -20,18 +20,21 @@ window.TC_CONFIG = {
   /* Days before a teacher must sign in again on the same phone. */
   sessionDays: 30,
 
-  /* The portal website (opened from the Website tab and the last tile). */
+  /* The portal website (opened from the Website tab and Profile). */
   portalUrl: "https://teacherconnect.gdhaec.edu.mv",
 
   /* Help shown on the Profile screen. */
   supportText: "ICT unit",
 
-  /* Big card at the top of the home screen. Points at a module + link id below. */
-  featured: { module: "attendance", link: "register",
-              title: "Daily register", subtitle: "Mark today's class register at Period 0", button: "Mark" },
-
-  /* Quick-action chips under the tiles: "moduleId/linkId". */
-  quickActions: ["attendance/register", "me/observations", "shine/myshine", "shine/badges"],
+  /* The + button. "moduleId/linkId" opens that link, "moduleId" opens the module.
+     label = the words teachers see. Modules marked soon are skipped. */
+  quickActions: [
+    { open: "attendance/register",      label: "Mark attendance",          icon: "calendar" },
+    { open: "attendance/substitutions", label: "See substitutions",        icon: "people" },
+    { open: "me/observations",          label: "Observations and reviews", icon: "eye" },
+    { open: "me/reflection",            label: "Write a reflection",       icon: "book" },
+    { open: "shine/myshine",            label: "My Shine",                 icon: "sparkle" }
+  ],
 
   /* ---------------------------------------------------------------
      MODULES
@@ -42,37 +45,26 @@ window.TC_CONFIG = {
              open the module's main page.
      deepLink = "page" makes quick links open …/exec?page=<link id>,
              so the module can jump straight to that screen.
-     soon  = true shows "Coming soon" and blocks opening.
+     line  = the short line under the name on the Apps screen.
+     soon  = true lists it under "Being built" and blocks opening.
      colour: sky | red | green | navy | amber
-     icon:   calendar | heart | eye | file | sparkle
+     icon:   calendar | heart | eye | file | sparkle | people | book | list
      --------------------------------------------------------------- */
   modules: [
     {
-      id: "attendance", deepLink: "page", name: "Student Attendance", colour: "sky", icon: "calendar",
+      id: "attendance", line: "Registers and lessons", deepLink: "page", name: "Student Attendance", colour: "sky", icon: "calendar",
       audience: "All teachers",
       description: "Mark the daily register at Period 0, record lesson attendance, cover lessons as a substitute and follow up on absences.",
       url: "https://script.google.com/a/macros/gdhaec.edu.mv/s/AKfycbwS9ZCasHZtBtp05vvtvZNsu7cNS9r2rJCH25QXwIaYdw7F1tGARC5RUFB5OKbhYB0i/exec",
       links: [
         { id: "register",      label: "Daily register" },
         { id: "lessons",       label: "Lesson marking" },
-        { id: "substitutions", label: "Substitutions" },
+        { id: "substitutions", label: "Substitution" },
         { id: "insights",      label: "Insights" }
       ]
     },
     {
-      id: "care", name: "Student CARE", colour: "red", icon: "heart", soon: true,
-      audience: "Teachers · SMT · Counsellor",
-      description: "Raise a concern about a student in under a minute. SMT decide what each concern needs, then open a case with actions, regular reviews and a recorded outcome.",
-      url: "",
-      links: [
-        { id: "raise",   label: "Raise a concern" },
-        { id: "inbox",   label: "CARE inbox" },
-        { id: "actions", label: "My actions" },
-        { id: "cases",   label: "Cases" }
-      ]
-    },
-    {
-      id: "me", deepLink: "page", name: "Monitoring and Evaluation", short: "Monitoring & Evaluation", colour: "green", icon: "eye",
+      id: "me", line: "Observations and reports", deepLink: "page", name: "Monitoring and Evaluation", short: "Monitoring & Evaluation", colour: "green", icon: "eye",
       audience: "Teachers · HoDs · LTs · Principal",
       description: "Lesson observations, notebook reviews, weekly reports, student voice, end-of-term reflection and term reports. Each person sees the screens for their role.",
       note: "links depend on your role",
@@ -87,14 +79,7 @@ window.TC_CONFIG = {
       ]
     },
     {
-      id: "exam", name: "Exam", colour: "navy", icon: "file", soon: true,
-      audience: "Teachers · HoDs",
-      description: "Exam papers, marks and results analysis in one place.",
-      url: "",
-      links: []
-    },
-    {
-      id: "shine", deepLink: "page", name: "Shine", colour: "amber", icon: "sparkle",
+      id: "shine", line: "Sparks and badges", deepLink: "page", name: "Shine", colour: "amber", icon: "sparkle",
       audience: "All staff",
       description: "Earn Sparks for every All-In Week (no missed day) and Clockwork Week (on time every day). Collect badges for months, terms and streaks. No rankings: you compete with yourself.",
       url: "https://script.google.com/a/macros/gdhaec.edu.mv/s/AKfycbxGkfOGTnxoCMZD7kJt1U3DZBt7y7KqRjwyNKi2D48hjzGrQQnm4CZS-09-wYuJd6yz/exec",
@@ -104,6 +89,58 @@ window.TC_CONFIG = {
         { id: "journey",     label: "My Journey" },
         { id: "recognition", label: "Recognition wall" }
       ]
+    },
+
+    /* Item Analysis and Report Cards are left out on purpose: they are
+       made for a computer and open from the Teacher Connect website. */
+    {
+      id: "schedule", name: "Class Schedule", colour: "sky", icon: "calendar", soon: true,
+      audience: "All teachers",
+      description: "Book extra, remedial and practice classes, and see exams and assessments in one place.",
+      url: "", links: []
+    },
+    {
+      id: "tasks", name: "Tasks", colour: "navy", icon: "list", soon: true,
+      audience: "All staff",
+      description: "Tasks given to you, with due dates.",
+      url: "", links: []
+    },
+    {
+      id: "care", name: "Student CARE", colour: "red", icon: "heart", soon: true,
+      audience: "Teachers · SMT · Counsellor",
+      description: "Raise a concern about a student in under a minute. SMT decide what each concern needs, then open a case with actions, regular reviews and a recorded outcome.",
+      url: "",
+      links: [
+        { id: "raise",   label: "Raise a concern" },
+        { id: "inbox",   label: "CARE inbox" },
+        { id: "actions", label: "My actions" },
+        { id: "cases",   label: "Cases" }
+      ]
+    },
+    {
+      id: "exam", name: "Exam", colour: "navy", icon: "file", soon: true,
+      audience: "Teachers · HoDs",
+      description: "Exam papers from the teacher to the HoD, the Principal and then printing.",
+      url: "",
+      links: []
+    },
+    {
+      id: "inclusion", name: "Inclusion", colour: "green", icon: "people", soon: true,
+      audience: "Learning support · Teachers",
+      description: "Individual Curriculum Plans, outcomes, results and exam accommodations.",
+      url: "", links: []
+    },
+    {
+      id: "lessons", name: "Lesson maker", colour: "amber", icon: "book", soon: true,
+      audience: "All teachers",
+      description: "Lesson plans, quizzes and slides from your own resources.",
+      url: "", links: []
+    },
+    {
+      id: "ask", name: "Ask", colour: "navy", icon: "list", soon: true,
+      audience: "All staff",
+      description: "Ask a question about school records and policies.",
+      url: "", links: []
     }
   ]
 };

@@ -23,109 +23,93 @@
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="splash/splash-750x1334.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css?v=2.0.0">
 </head>
 <body>
 <div class="app">
+ <div class="page" id="page">
 
   <!-- SIGN-IN -->
   <section class="view signin" id="v-signin" hidden>
-    <svg class="hex hex-a" aria-hidden="true"><use href="#hexes"/></svg>
-    <svg class="hex hex-b" aria-hidden="true"><use href="#hexes"/></svg>
-    <img class="signin-logo" src="icons/logo.png" alt="GDh. Atoll Education Centre logo" width="120" height="120">
-    <h1 class="wm wm-dark"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span></h1>
-    <p class="signin-sub">Everything you need for your classes and your team in one place.</p>
-    <div id="gsi-btn" class="gsi-slot"></div>
-    <button type="button" class="setup-btn" id="setup-btn" hidden>Continue (setup mode)</button>
-    <p class="signin-note" id="signin-note">Use your <b>@gdhaec.edu.mv</b> school account.</p>
-    <p class="err" id="signin-err" role="alert" hidden></p>
-    <p class="setup-note" id="setup-note" hidden>Setup mode: Google sign-in is not configured yet. Add your Client ID in <code>config.js</code>.</p>
+    <img class="signin-logo" src="icons/logo-white.png" alt="GDh. Atoll Education Centre logo" width="88" height="81">
+    <div class="signin-body">
+      <h1>Teacher <b>Connect</b></h1>
+      <p class="signin-sub">Everything you need for your classes and your team in one place.</p>
+      <div id="gsi-btn" class="gsi-slot"></div>
+      <button type="button" class="setup-btn" id="setup-btn" hidden>Continue (setup mode)</button>
+      <p class="err" id="signin-err" role="alert" hidden></p>
+      <p class="signin-note" id="signin-note">Use your <b>@gdhaec.edu.mv</b> school account</p>
+      <p class="signin-note" id="setup-note" hidden>Setup mode: Google sign-in is not configured yet. Add your Client ID in <code>config.js</code>.</p>
+    </div>
   </section>
 
-  <!-- HOME -->
-  <section class="view home" id="v-home" hidden>
+  <!-- APPS -->
+  <section class="view" id="v-home" hidden>
     <header class="head">
-      <svg class="hex hex-head" aria-hidden="true"><use href="#hexes"/></svg>
       <div class="hbar">
-        <div class="logo-tile"><img src="icons/logo-white.png" alt="" width="30" height="30"></div>
-        <div class="wm wm-head"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span><small>Staff portal</small></div>
+        <img src="icons/logo-white.png" alt="" width="33" height="30">
+        <div class="wm">Teacher <b>Connect</b></div>
         <button type="button" class="avatar-btn" data-go="profile" aria-label="Your profile"><span class="avatar" id="head-avatar"></span></button>
       </div>
-      <div class="greet" id="greet">Hello</div>
-      <div class="meta"><span id="m-date"></span><span id="m-time"></span><span class="day" id="m-day"></span></div>
+      <h1 class="day" id="day"></h1>
+      <p class="greet" id="greet"></p>
     </header>
-
-    <button type="button" class="feat" id="feat">
-      <span class="ic c-sky" aria-hidden="true" id="feat-ic"></span>
-      <span class="tx"><b id="feat-title"></b><span class="s" id="feat-sub"></span></span>
-      <span class="cta" id="feat-cta"></span>
-    </button>
-
-    <div class="install" id="install" hidden>
-      <span id="install-text">Install Teacher Connect on this phone for one-tap access.</span>
-      <button type="button" id="install-btn">Install</button>
-      <button type="button" class="x" id="install-x" aria-label="Dismiss">×</button>
-    </div>
-
-    <div class="sec"><h2>Modules</h2><div class="grid" id="grid"></div></div>
-    <div class="sec sec-tight"><h2>Quick actions</h2></div>
-    <div class="quick" id="quick"></div>
-    <div class="spacer"></div>
-    <p class="motto"><span>Strive to Surpass</span></p>
+    <main class="body">
+      <div class="install" id="install" hidden>
+        <span id="install-text"></span>
+        <button type="button" id="install-btn">Install</button>
+        <button type="button" class="x" id="install-x" aria-label="Dismiss">×</button>
+      </div>
+      <section aria-label="Apps"><div class="apps" id="apps"></div></section>
+      <section id="soon-sec"><h2>Being built</h2><div class="soon" id="soon"></div></section>
+      <p class="motto">Strive to Surpass</p>
+    </main>
   </section>
 
   <!-- PROFILE -->
-  <section class="view profile" id="v-profile" hidden>
-    <header class="head head-small">
-      <svg class="hex hex-head" aria-hidden="true"><use href="#hexes"/></svg>
+  <section class="view" id="v-profile" hidden>
+    <header class="head">
       <div class="hbar">
-        <div class="logo-tile"><img src="icons/logo-white.png" alt="" width="30" height="30"></div>
-        <div class="wm wm-head"><span class="wm-a">Your</span><span class="wm-b">Profile</span><small>Staff portal</small></div>
+        <img src="icons/logo-white.png" alt="" width="33" height="30">
+        <div class="wm">Teacher <b>Connect</b></div>
+        
       </div>
     </header>
-    <div class="card">
-      <div class="who"><span class="avatar big" id="p-avatar"></span><div><b id="p-name"></b><span id="p-email"></span></div></div>
-      <div class="row"><span>Account</span><span>School Google account</span></div>
-      <div class="row"><span>Portal website</span><a id="p-portal" href="#" rel="noopener"></a></div>
-      <div class="row"><span>App version</span><span id="p-version"></span></div>
-    </div>
-    <div class="card">
-      <div class="row"><span>Trouble opening a module?</span><span>Use only your school account in Chrome or Safari</span></div>
-      <div class="row"><span>Support</span><span id="p-support"></span></div>
-    </div>
-    <button type="button" class="signout" id="signout">Sign out</button>
-    <div class="spacer"></div>
+    <main class="body">
+      <div class="who"><span class="avatar big" id="p-avatar"></span><div><h1 id="p-name"></h1><p id="p-email"></p></div></div>
+      <div class="card">
+        <div class="row"><span>Website</span><a id="p-portal" href="#" target="_blank" rel="noopener"></a></div>
+        <div class="row"><span>Trouble opening an app?</span><span>Use only your school account in Chrome or Safari</span></div>
+        <div class="row"><span>Support</span><span id="p-support"></span></div>
+        <div class="row"><span>App version</span><span id="p-version"></span></div>
+      </div>
+      <button type="button" class="signout" id="signout">Sign out</button>
+    </main>
   </section>
 
-  <nav class="nav" id="nav" aria-label="App" hidden>
-    <button type="button" data-go="home"><span class="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
-    <button type="button" id="nav-web"><span class="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>Website</button>
-    <button type="button" data-go="profile"><span class="pb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Profile</button>
+  <nav class="nav" id="nav" aria-label="Main" hidden>
+    <button type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button>
+    <button type="button" class="plus" id="nav-plus" aria-label="Quick actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" id="nav-web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Website</button>
   </nav>
+ </div>
 
   <div class="scrim" id="scrim" hidden></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name" hidden>
-    <div class="grab" aria-hidden="true"></div>
-    <div class="sh-top"><span class="ic" id="sh-ic" aria-hidden="true"></span><div><b id="sh-name"></b><small id="sh-aud"></small></div></div>
+    <div class="sh-top"><div><h2 id="sh-name"></h2><p id="sh-aud"></p></div>
+      <button type="button" class="sh-x" id="sh-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p id="sh-desc"></p>
-    <div class="soonbox" id="sh-soon" hidden>Coming soon. This module is being prepared and will appear here when it is ready.</div>
-    <h3 id="sh-h3">Go straight to <span id="sh-note"></span></h3>
+    <p class="soonbox" id="sh-soon" hidden>This app is being built. It will appear here when it is ready.</p>
+    <div class="acts" id="sh-acts" hidden></div>
+    <h3 id="sh-h3">What's inside <span id="sh-note"></span></h3>
     <div class="links" id="sh-links"></div>
     <button type="button" class="primary" id="sh-open">Open</button>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="hexes" viewBox="0 0 170 150"><g fill="none" stroke="#7FD3F7" stroke-width="1.5">
-      <path d="M60 5 90 22v34L60 73 30 56V22z"/><path d="M120 39 150 56v34l-30 17-30-17V56z"/><path d="M60 77 90 94v34l-30 17-30-17V94z"/></g>
-      <path d="M120 39 150 56v34l-30 17-30-17V56z" fill="#7FD3F7" opacity=".35"/></symbol>
-  </defs>
-</svg>
-
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2.0.0"></script>
 </body>
 </html>

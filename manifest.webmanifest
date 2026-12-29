@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     { "name": "Daily register", "url": "/?open=attendance/register", "icons": [{ "src": "icons/shortcut-96.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Observations & reviews", "short_name": "Observations", "url": "/?open=me/observations", "icons": [{ "src": "icons/shortcut-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Observations and reviews", "short_name": "Observations", "url": "/?open=me/observations", "icons": [{ "src": "icons/shortcut-96.png", "sizes": "96x96", "type": "image/png" }] },
     { "name": "My Shine", "url": "/?open=shine/myshine", "icons": [{ "src": "icons/shortcut-96.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

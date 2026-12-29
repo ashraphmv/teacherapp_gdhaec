@@ -6,14 +6,14 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 
 ## Version 2.0
 
-- **Apps** screen: Student Attendance, Monitoring & Evaluation and Shine. Apps still in progress are listed under "Being built".
+- **Apps** screen: Student Attendance, Monitoring & Evaluation and Shine.
 - **+ button**: quick actions, set in `quickActions` in `config.js`.
 - **Website** opens teacherconnect.gdhaec.edu.mv. Item Analysis and Report Cards are used from there, on a computer.
 - The app is hosted on GitHub Pages from the `main` branch. This repository is public, so never put student data, staff lists or passwords in it.
 
 **To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the two `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.
 
-**When an app under "Being built" is ready**, paste its web app address into `url` in `config.js`, delete `soon: true` and add a short `line`.
+**To add an app**, copy one of the blocks under `modules` in `config.js`, then change its `id`, name, `line`, description and `url`.
 
 ---
 
@@ -52,7 +52,6 @@ For each live module (Student Attendance, Monitoring and Evaluation, Shine):
 2. Copy the **Web app URL** (ends in `/exec`).
 3. In `config.js`, replace `PASTE_ATTENDANCE_EXEC_URL`, `PASTE_ME_EXEC_URL` and `PASTE_SHINE_EXEC_URL`.
 
-When Student CARE or Exam are ready: paste their URL and delete `soon: true`.
 
 ## Step 4 · Turn on Google sign-in (free, about 10 minutes)
 

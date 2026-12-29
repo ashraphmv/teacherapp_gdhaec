@@ -132,7 +132,7 @@
     $("p-email").textContent = s.setup ? "Setup mode (sign-in not configured)" : s.email;
     $("p-version").textContent = APP_VERSION;
     $("p-support").textContent = cfg.supportText || "";
-    var a = $("p-portal"); a.href = cfg.portalUrl || "#"; a.textContent = String(cfg.portalUrl || "").replace(/^https?:\/\//, "");
+    var a = $("p-portal"); a.href = cfg.portalUrl || "#"; a.textContent = "Open teacherconnect";
   }
 
   function tick() {
@@ -144,18 +144,10 @@
 
   function renderHome() {
     tick();
-    var all = cfg.modules || [];
-    $("apps").innerHTML = all.filter(function (m) { return !m.soon; }).map(function (m) {
-      return '<div class="app-card"><button type="button" class="app-open" data-open="' + esc(m.id) + '">' +
+    $("apps").innerHTML = (cfg.modules || []).filter(function (m) { return !m.soon; }).map(function (m) {
+      return '<button type="button" class="tile" data-sheet="' + esc(m.id) + '">' +
         '<span class="ic c-' + esc(m.colour) + '">' + (ICONS[m.icon] || "") + '</span>' +
-        '<span class="tx"><b>' + esc(m.short || m.name) + '</b><span>' + esc(m.line || m.audience) + '</span></span></button>' +
-        '<button type="button" class="app-more" data-sheet="' + esc(m.id) + '" aria-label="More about ' + esc(m.short || m.name) + '">' +
-        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>';
-    }).join("");
-    var soon = all.filter(function (m) { return m.soon; });
-    $("soon-sec").hidden = !soon.length;
-    $("soon").innerHTML = soon.map(function (m) {
-      return '<button type="button" data-sheet="' + esc(m.id) + '">' + esc(m.short || m.name) + "</button>";
+        '<span class="tx"><b>' + esc(m.short || m.name) + '</b><span>' + esc(m.line || m.audience) + '</span></span></button>';
     }).join("");
   }
 
@@ -169,34 +161,29 @@
     focusEl.focus({ preventScroll: true });
   }
 
+  function actRow(open, label, icon, colour) {
+    return '<button type="button" data-open="' + esc(open) + '"><span class="ic c-' + esc(colour) + '">' + (ICONS[icon] || "") + "</span><span>" + esc(label) + "</span></button>";
+  }
+
   function openSheet(id, btn) {
-    var m = mod(id); if (!m) return;
-    var links = m.soon ? [] : (m.links || []);
+    var m = mod(id); if (!m || m.soon) return;
     $("sh-name").textContent = m.name;
-    $("sh-aud").textContent = m.soon ? "Being built" : (m.audience || "");
-    $("sh-desc").textContent = m.description || ""; $("sh-desc").hidden = false;
-    $("sh-soon").hidden = !m.soon;
-    $("sh-h3").hidden = !links.length;
-    $("sh-note").textContent = m.note ? "· " + m.note : "";
-    $("sh-links").hidden = !links.length;
-    $("sh-links").innerHTML = links.map(function (l) { return '<button type="button" data-open="' + esc(m.id + "/" + l.id) + '">' + esc(l.label) + "</button>"; }).join("");
-    $("sh-acts").hidden = true;
+    $("sh-sub").textContent = m.description || "";
+    $("sh-acts").innerHTML = (m.links || []).map(function (l) { return actRow(m.id + "/" + l.id, l.label, m.icon, m.colour); }).join("");
     var open = $("sh-open");
-    open.hidden = !!m.soon;
+    open.hidden = false;
     open.textContent = "Open " + (m.short || m.name);
     open.onclick = function () { openLink(m.id); };
-    reveal(btn, m.soon ? $("sh-x") : open);
+    reveal(btn, open);
   }
 
   function openPlus(btn) {
     $("sh-name").textContent = "Quick actions";
-    $("sh-aud").textContent = "Go straight to the right app";
-    ["sh-desc", "sh-soon", "sh-h3", "sh-links", "sh-open"].forEach(function (k) { $(k).hidden = true; });
-    $("sh-acts").hidden = false;
+    $("sh-sub").textContent = "Go straight to the right app";
+    $("sh-open").hidden = true;
     $("sh-acts").innerHTML = (cfg.quickActions || []).map(function (q) {
       var m = mod(String(q.open).split("/")[0]);
-      if (!m || m.soon) return "";
-      return '<button type="button" data-open="' + esc(q.open) + '"><span class="ic c-' + esc(m.colour) + '">' + (ICONS[q.icon || m.icon] || "") + "</span><span>" + esc(q.label) + "</span></button>";
+      return m && !m.soon ? actRow(q.open, q.label, q.icon || m.icon, m.colour) : "";
     }).join("");
     reveal(btn, $("sh-x"));
   }

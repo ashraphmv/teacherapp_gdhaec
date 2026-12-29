@@ -46,7 +46,7 @@ window.TC_CONFIG = {
      deepLink = "page" makes quick links open …/exec?page=<link id>,
              so the module can jump straight to that screen.
      line  = the short line under the name on the Apps screen.
-     soon  = true lists it under "Being built" and blocks opening.
+     soon  = true hides a module until it is ready.
      colour: sky | red | green | navy | amber
      icon:   calendar | heart | eye | file | sparkle | people | book | list
      --------------------------------------------------------------- */
@@ -89,58 +89,9 @@ window.TC_CONFIG = {
         { id: "journey",     label: "My Journey" },
         { id: "recognition", label: "Recognition wall" }
       ]
-    },
+    }
 
     /* Item Analysis and Report Cards are left out on purpose: they are
        made for a computer and open from the Teacher Connect website. */
-    {
-      id: "schedule", name: "Class Schedule", colour: "sky", icon: "calendar", soon: true,
-      audience: "All teachers",
-      description: "Book extra, remedial and practice classes, and see exams and assessments in one place.",
-      url: "", links: []
-    },
-    {
-      id: "tasks", name: "Tasks", colour: "navy", icon: "list", soon: true,
-      audience: "All staff",
-      description: "Tasks given to you, with due dates.",
-      url: "", links: []
-    },
-    {
-      id: "care", name: "Student CARE", colour: "red", icon: "heart", soon: true,
-      audience: "Teachers · SMT · Counsellor",
-      description: "Raise a concern about a student in under a minute. SMT decide what each concern needs, then open a case with actions, regular reviews and a recorded outcome.",
-      url: "",
-      links: [
-        { id: "raise",   label: "Raise a concern" },
-        { id: "inbox",   label: "CARE inbox" },
-        { id: "actions", label: "My actions" },
-        { id: "cases",   label: "Cases" }
-      ]
-    },
-    {
-      id: "exam", name: "Exam", colour: "navy", icon: "file", soon: true,
-      audience: "Teachers · HoDs",
-      description: "Exam papers from the teacher to the HoD, the Principal and then printing.",
-      url: "",
-      links: []
-    },
-    {
-      id: "inclusion", name: "Inclusion", colour: "green", icon: "people", soon: true,
-      audience: "Learning support · Teachers",
-      description: "Individual Curriculum Plans, outcomes, results and exam accommodations.",
-      url: "", links: []
-    },
-    {
-      id: "lessons", name: "Lesson maker", colour: "amber", icon: "book", soon: true,
-      audience: "All teachers",
-      description: "Lesson plans, quizzes and slides from your own resources.",
-      url: "", links: []
-    },
-    {
-      id: "ask", name: "Ask", colour: "navy", icon: "list", soon: true,
-      audience: "All staff",
-      description: "Ask a question about school records and policies.",
-      url: "", links: []
-    }
   ]
 };

@@ -1,7 +1,7 @@
 /* Teacher Connect service worker.
    For a new version, change the number in three places: here,
    at the top of app.js, and in the three "?v=" links in index.html. */
-var APP_VERSION = "2.0.1";
+var APP_VERSION = "2.2.0";
 var CACHE = "tc-" + APP_VERSION;
 var SHELL = [
   "./", "index.html", "app.css?v=" + APP_VERSION, "app.js?v=" + APP_VERSION, "config.js?v=" + APP_VERSION, "manifest.webmanifest",

@@ -1,10 +1,13 @@
-/* Teacher Connect launcher. Settings live in config.js. */
+/* Teacher Connect: sign-in, the Apps screen and moving between screens. Settings live in config.js.
+   The Home, Lessons, To do and Students screens are in school.js. Until the school's data is connected
+   they open only with the sample in sample.js: add ?demo=teacher, ?demo=lead or ?demo=principal to the address. */
 (function () {
   "use strict";
-  var APP_VERSION = "2.0.1";
+  var APP_VERSION = "2.2.0";
   var cfg = window.TC_CONFIG || {};
   var domain = String(cfg.schoolDomain || "").toLowerCase();
   var KEY = "tc.session", KEY_INSTALL = "tc.installDismissed";
+  var DEMO = (/[?&]demo=(teacher|lead|principal)\b/.exec(location.search) || [])[1] || "";
   var $ = function (id) { return document.getElementById(id); };
 
   var ICONS = {
@@ -30,8 +33,34 @@
   var toastTimer;
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600); }
 
+  /* ---------- the school screens, with sample data only ---------- */
+  var demoUser = null, school = null, TABS = ["home", "lessons", "todo", "students"];
+  function script(src, done) { var s = document.createElement("script"); s.src = src + "?v=" + APP_VERSION; s.onload = done; s.onerror = function () { toast("The sample did not load. Check your internet connection."); }; document.head.appendChild(s); }
+  function startDemo() {
+    script("sample.js", function () {
+      script("school.js", function () {
+        var who = window.TC_SAMPLE.people[DEMO];
+        demoUser = { name: who[1], given: who[1].split(" ")[0], email: who[0] + "@example.edu", picture: "", sample: true };
+        document.body.classList.add("full");
+        var bar = document.createElement("div"); bar.className = "demo";
+        bar.innerHTML = "<span>Sample data</span>" + [["teacher", "Teacher"], ["lead", "Leading Teacher"], ["principal", "Principal"]].map(function (x) { return '<a href="?demo=' + x[0] + '"' + (x[0] === DEMO ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
+        $("page").insertBefore(bar, $("page").firstChild);
+        school = window.TC_SCHOOL;
+        school.start({
+          call: function (fn, args, ok, fail) { window.TC_SAMPLE.call(DEMO, fn, args, ok, fail); },
+          avatar: function () { return esc(initials(demoUser.name)); },
+          openModule: function (id) { school.close(); openLink(id); },
+          tab: function (name) { if (current !== name) show(name, true); },
+          plus: function (on) { $("plus").hidden = !on; }
+        }, $("v-school"));
+        route();
+      });
+    });
+  }
+
   /* ---------- session ---------- */
   function getSession() {
+    if (DEMO) return demoUser;
     var s = load(KEY);
     if (!s || !s.until || Date.now() > s.until) return null;
     if (!s.setup && cfg.googleClientId && String(s.domain || "").toLowerCase() !== domain) return null;
@@ -96,22 +125,27 @@
 
   /* ---------- views ---------- */
   var current = null;
-  function show(name) {
+  function show(name, drawn) {
     closeSheet();
-    ["signin", "home", "profile"].forEach(function (v) { $("v-" + v).hidden = v !== name; });
-    $("nav").hidden = name === "signin";
+    if (!school && TABS.indexOf(name) >= 0) name = "apps";
+    var tab = TABS.indexOf(name) >= 0;
+    $("v-signin").hidden = name !== "signin"; $("v-apps").hidden = name !== "apps"; $("v-profile").hidden = name !== "profile"; $("v-school").hidden = !tab;
+    // One screen needs no bar at the bottom: without the school screens, Apps is the whole app.
+    $("nav").hidden = name === "signin" || !school;
+    $("plus").hidden = name !== "apps" || !!school;
     document.querySelectorAll(".nav [data-go]").forEach(function (b) {
       if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     current = name;
-    $("v-" + name).scrollTop = 0;
+    if (tab) { if (!drawn) school.show(name); } else $("v-" + name).scrollTop = 0;
+    maybeShowInstall();
   }
 
   function route() {
     var s = getSession();
     if (!s) { show("signin"); setupSignin(); return; }
     renderUser(s);
-    renderHome();
+    renderApps();
     show("home");
     var params = new URLSearchParams(location.search), target = params.get("open");
     if (target) {
@@ -129,7 +163,7 @@
   function renderUser(s) {
     setAvatar($("head-avatar"), s); setAvatar($("p-avatar"), s);
     $("p-name").textContent = s.name || "";
-    $("p-email").textContent = s.setup ? "Setup mode (sign-in not configured)" : s.email;
+    $("p-email").textContent = s.setup ? "Setup mode (sign-in not configured)" : s.sample ? "Sample data, invented names" : s.email;
     $("p-version").textContent = APP_VERSION;
     $("p-support").textContent = cfg.supportText || "";
     var a = $("p-portal"); a.href = cfg.portalUrl || "#"; a.textContent = "Open teacherconnect";
@@ -153,13 +187,13 @@
     $("m-day").textContent = dayLabel(d);
   }
 
-  function renderHome() {
+  function renderApps() {
     tick();
     $("apps").innerHTML = (cfg.modules || []).filter(function (m) { return !m.soon; }).map(function (m) {
       return '<button type="button" class="tile" data-sheet="' + esc(m.id) + '">' +
         '<span class="ic c-' + esc(m.colour) + '">' + (ICONS[m.icon] || "") + '</span>' +
         '<span class="lbl">' + esc(m.short || m.name) + '</span></button>';
-    }).join("");
+    }).join("") + (cfg.portalUrl ? '<button type="button" class="tile" data-portal="1"><span class="ic c-navy">' + ICONS.globe + '</span><span class="lbl">Website</span></button>' : "");
   }
 
   /* ---------- sheet ---------- */
@@ -231,7 +265,8 @@
   /* ---------- install prompt ---------- */
   var deferred = null;
   function maybeShowInstall() {
-    if (isStandalone() || load(KEY_INSTALL)) return;
+    $("install").hidden = true;
+    if (DEMO || current === "signin" || isStandalone() || load(KEY_INSTALL)) return;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     if (deferred) {
       $("install-text").textContent = "Install Teacher Connect on this phone for one-tap access.";
@@ -254,11 +289,11 @@
   });
   $("scrim").addEventListener("click", closeSheet);
   $("sh-x").addEventListener("click", closeSheet);
-  $("nav-plus").addEventListener("click", function () { openPlus($("nav-plus")); });
+  $("plus").addEventListener("click", function () { if (school) school.plus(); else openPlus($("plus")); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
-  $("nav-web").addEventListener("click", function () { goTo(cfg.portalUrl); });
   $("setup-btn").addEventListener("click", function () { startSession({ name: "Setup mode", setup: true }); });
   $("signout").addEventListener("click", function () {
+    if (DEMO) { location.href = location.pathname; return; }
     drop(KEY);
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     show("signin"); setupSignin();
@@ -270,13 +305,12 @@
   });
   $("install-x").addEventListener("click", function () { save(KEY_INSTALL, true); $("install").hidden = true; });
 
-  setInterval(function () { if (current === "home") tick(); }, 30000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && current) { if (!getSession()) route(); else if (current === "home") tick(); } });
+  setInterval(function () { if (current === "apps") tick(); }, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && current && !DEMO) { if (!getSession()) route(); else if (current === "apps") tick(); } });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
-  route();
-  maybeShowInstall();
+  if (DEMO) startDemo(); else route();
 })();

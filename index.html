@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=2.0.1">
+<link rel="stylesheet" href="app.css?v=2.2.0">
 </head>
 <body>
 <div class="app">
@@ -44,25 +44,24 @@
     <p class="setup-note" id="setup-note" hidden>Setup mode: Google sign-in is not configured yet. Add your Client ID in <code>config.js</code>.</p>
   </section>
 
+  <!-- HOME, LESSONS, TO DO, STUDENTS (drawn by school.js) -->
+  <section class="view school" id="v-school" hidden></section>
+
   <!-- APPS -->
-  <section class="view" id="v-home" hidden>
+  <section class="view" id="v-apps" hidden>
     <header class="head">
       <svg class="hex hex-head" aria-hidden="true"><use href="#hexes"/></svg>
       <div class="hbar">
         <div class="logo-tile"><img src="icons/logo-white.png" alt="" width="30" height="30"></div>
         <div class="wm"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span><small>Staff portal</small></div>
+        <div class="tl"><h1>Apps</h1><p>TeacherConnect modules</p></div>
         <button type="button" class="avatar-btn" data-go="profile" aria-label="Your profile"><span class="avatar" id="head-avatar"></span></button>
       </div>
       <h1 class="greet" id="greet">Hello</h1>
       <div class="meta"><span id="m-date"></span><span id="m-time"></span><span class="day" id="m-day"></span></div>
     </header>
     <main class="body">
-      <div class="install" id="install" hidden>
-        <span id="install-text"></span>
-        <button type="button" id="install-btn">Install</button>
-        <button type="button" class="x" id="install-x" aria-label="Dismiss">×</button>
-      </div>
-      <section><h2>Modules</h2><div class="apps" id="apps"></div></section>
+      <div class="apps" id="apps"></div>
       <p class="motto"><span>Strive to Surpass</span></p>
     </main>
   </section>
@@ -72,6 +71,7 @@
     <header class="head head-small">
       <svg class="hex hex-head" aria-hidden="true"><use href="#hexes"/></svg>
       <div class="hbar">
+        <button type="button" class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="logo-tile"><img src="icons/logo-white.png" alt="" width="30" height="30"></div>
         <div class="wm"><span class="wm-a">Teacher</span><span class="wm-b">Connect</span><small>Staff portal</small></div>
       </div>
@@ -88,11 +88,19 @@
     </main>
   </section>
 
+  <div class="install" id="install" hidden>
+    <span id="install-text"></span>
+    <button type="button" id="install-btn">Install</button>
+    <button type="button" class="x" id="install-x" aria-label="Dismiss">×</button>
+  </div>
   <nav class="nav" id="nav" aria-label="Main" hidden>
-    <button type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button>
-    <button type="button" class="plus" id="nav-plus" aria-label="Quick actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button type="button" id="nav-web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Website</button>
+    <button type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM10 20.500v-6h4v6"/></svg>Home</button>
+    <button type="button" data-go="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Lessons</button>
+    <button type="button" data-go="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6.500 1.500 1.500L8 5M4 16.500 5.500 18 8 15M12 7h8M12 17h8"/></svg>To do</button>
+    <button type="button" data-go="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.300a6.500 6.500 0 0 1 3.500 5.700"/></svg>Students</button>
+    <button type="button" data-go="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button>
   </nav>
+  <button type="button" class="plus" id="plus" aria-label="New" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
  </div>
 
   <div class="scrim" id="scrim" hidden></div>
@@ -102,6 +110,7 @@
     <div class="acts" id="sh-acts"></div>
     <button type="button" class="primary" id="sh-open">Open</button>
   </div>
+  <div id="pop"></div>
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
 
@@ -113,7 +122,7 @@
   </defs>
 </svg>
 
-<script src="config.js?v=2.0.1"></script>
-<script src="app.js?v=2.0.1"></script>
+<script src="config.js?v=2.2.0"></script>
+<script src="app.js?v=2.2.0"></script>
 </body>
 </html>

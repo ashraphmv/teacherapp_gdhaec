@@ -7,9 +7,12 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 ## Version 2.2
 
 - Five screens: **Home**, **Lessons**, **To do**, **Students** and **Apps**, with a round **+** button for quick actions.
-- **The first four are not connected to the school's data yet.** They open only with sample data: add `?demo=teacher`, `?demo=lead` or `?demo=principal` to the address. Every name in the sample is invented and nothing is saved. Staff who open the app in the usual way see the Apps screen and its + button only.
+- **The first four need the phone link.** Paste its web app address in `apiUrl` in `config.js`. While it is empty, staff see the Apps screen and its + button only.
+- **How the phone link is protected:** it is a second deployment of the Today script, with access "Anyone". Each person signs in with their school Google account, which is checked with Google on the server. Every request is then done as that person, with the same rules as in the apps. Nothing about students is kept in this repository or saved on the phone.
+- **If a phone is lost:** run `signOutAllPhones` in the Today script. Everyone signs in once more.
+- **To look at the screens with invented names:** add `?demo=teacher`, `?demo=lead` or `?demo=principal` to the address. Nothing is saved.
 - **Apps** screen: Student Attendance, Monitoring & Evaluation, Shine and **Website** (teacherconnect.gdhaec.edu.mv). Item Analysis and Report Cards are used from the website, on a computer.
-- Without the sample, the + button opens the links set in `quickActions` in `config.js`.
+- While `apiUrl` is empty, the + button opens the links set in `quickActions` in `config.js`.
 - The app is hosted on GitHub Pages from the `main` branch. This repository is public, so never put student data, staff lists or passwords in it.
 
 **To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the three `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.

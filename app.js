@@ -1,6 +1,6 @@
 /* Teacher Connect: sign-in, the Apps screen and moving between screens. Settings live in config.js.
-   The Home, Lessons, To do and Students screens are in school.js. Until the school's data is connected
-   they open only with the sample in sample.js: add ?demo=teacher, ?demo=lead or ?demo=principal to the address. */
+   The Home, Lessons, To do and Students screens are in school.js. They open when apiUrl is set in config.js,
+   or with the sample in sample.js: add ?demo=teacher, ?demo=lead or ?demo=principal to the address. */
 (function () {
   "use strict";
   var APP_VERSION = "2.2.0";
@@ -33,9 +33,62 @@
   var toastTimer;
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600); }
 
-  /* ---------- the school screens, with sample data only ---------- */
+  /* ---------- the school screens: real data through apiUrl, or the sample ---------- */
+  // Google may write the school's name in the address. The plain form is the one a phone can use.
+  var api = (/^https:\/\/script\.google\.com\/(?:a\/)?(?:macros\/)?(?:[\w.-]+\/)?(?:macros\/)?s\/([\w-]+)\/exec/.exec(cfg.apiUrl || "") || [])[1];
+  api = api ? "https://script.google.com/macros/s/" + api + "/exec" : location.hostname === "localhost" ? cfg.apiUrl || "" : "";
+  var LIVE = !DEMO && !!api;
   var demoUser = null, school = null, TABS = ["home", "lessons", "todo", "students"];
-  function script(src, done) { var s = document.createElement("script"); s.src = src + "?v=" + APP_VERSION; s.onload = done; s.onerror = function () { toast("The sample did not load. Check your internet connection."); }; document.head.appendChild(s); }
+
+  /* One request to the school's data. Plain text, because Google's address does not answer the check a browser makes for other kinds. */
+  function post(body, ok, fail) {
+    var done = false, end = function (fn, x) { if (!done) { done = true; clearTimeout(t); fn(x); } }, t = setTimeout(function () { end(fail); }, 90000);
+    fetch(api, { method: "POST", body: JSON.stringify(body), redirect: "follow", credentials: "omit" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (r) { end(ok, r); }, function () { end(fail); });
+  }
+  var LOST = "The school's data could not be reached. Check your internet connection and try again.", wait = [], reads = /^(get|find)/;
+  function send(list, again) {
+    var s = getSession();
+    if (!s || !s.pass) { list.forEach(function (c) { c.fail("Please sign in again."); }); return; }
+    var id = list[0].id || (list[0].id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+    post({ pass: s.pass, id: id, calls: list.map(function (c) { return [c.fn, c.args]; }) }, function (r) {
+      if (!r.ok) {
+        if (r.signin) { s.pass = ""; save(KEY, s); }
+        list.forEach(function (c) { c.fail(r.e); }); return;
+      }
+      list.forEach(function (c, i) { var a = r.answers[i] || {}; if (a.e) c.fail(a.e); else c.ok(a.v); });
+    }, function () {
+      // A save whose answer got lost is asked for once more with the same id, so it is never saved twice.
+      if (!reads.test(list[0].fn) && !again) { setTimeout(function () { send(list, true); }, 2500); return; }
+      list.forEach(function (c) { c.fail(reads.test(c.fn) ? LOST : "No answer came back. Check your internet connection, and look whether it was saved before you try again."); });
+    });
+  }
+  /* Requests made at the same moment travel together, except the school day, which should show first. */
+  function call(fn, args, ok, fail) {
+    var c = { fn: fn, args: args, ok: ok, fail: fail };
+    if (fn === "getSchool" || !reads.test(fn)) { send([c]); return; }
+    wait.push(c);
+    if (wait.length === 1) setTimeout(function () { var l = wait; wait = []; while (l.length) send(l.splice(0, 4)); }, 30);
+  }
+  function app(callFn) {
+    return {
+      call: callFn,
+      avatar: function () { var s = getSession(); return s && s.picture ? '<span class="avatar" style="background-image:url(&quot;' + esc(s.picture.replace(/["\\()]/g, "")) + '&quot;)"></span>' : esc(initials(s && s.name)); },
+      openModule: function (id) { school.close(); openLink(id); },
+      tab: function (name) { if (current !== name) show(name, true); },
+      plus: function (on) { $("plus").hidden = !on; }
+    };
+  }
+  function startLive() {
+    if (school) { route(); return; }
+    script("school.js", function () {
+      school = window.TC_SCHOOL; document.body.classList.add("full");
+      school.start(app(call), $("v-school"));
+      route();
+    }, route);
+  }
+  function script(src, done, failed) { var s = document.createElement("script"); s.src = src + "?v=" + APP_VERSION; s.onload = done; s.onerror = function () { if (failed) failed(); else toast("This did not load. Check your internet connection."); }; document.head.appendChild(s); }
   function startDemo() {
     script("sample.js", function () {
       script("school.js", function () {
@@ -46,13 +99,7 @@
         bar.innerHTML = "<span>Sample data</span>" + [["teacher", "Teacher"], ["lead", "Leading Teacher"], ["principal", "Principal"]].map(function (x) { return '<a href="?demo=' + x[0] + '"' + (x[0] === DEMO ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
         $("page").insertBefore(bar, $("page").firstChild);
         school = window.TC_SCHOOL;
-        school.start({
-          call: function (fn, args, ok, fail) { window.TC_SAMPLE.call(DEMO, fn, args, ok, fail); },
-          avatar: function () { return esc(initials(demoUser.name)); },
-          openModule: function (id) { school.close(); openLink(id); },
-          tab: function (name) { if (current !== name) show(name, true); },
-          plus: function (on) { $("plus").hidden = !on; }
-        }, $("v-school"));
+        school.start(app(function (fn, args, ok, fail) { window.TC_SAMPLE.call(DEMO, fn, args, ok, fail); }), $("v-school"));
         route();
       });
     });
@@ -67,9 +114,10 @@
     if (s.setup && cfg.googleClientId) return null; // setup-mode sessions end once sign-in is configured
     return s;
   }
-  function startSession(user) {
-    user.until = Date.now() + (cfg.sessionDays || 30) * 864e5;
+  function startSession(user, until) {
+    user.until = until || Date.now() + (cfg.sessionDays || 30) * 864e5;
     save(KEY, user);
+    if (school) school.fresh();
     route();
   }
 
@@ -93,7 +141,18 @@
       if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
       return;
     }
-    startSession({ name: p.name || email, given: p.given_name || "", email: email, picture: p.picture || "", domain: p.hd });
+    var user = { name: p.name || email, given: p.given_name || "", email: email, picture: p.picture || "", domain: p.hd };
+    if (!LIVE) { startSession(user); return; }
+    var note = $("signin-note"), was = note.innerHTML; note.textContent = "Signing you in…"; $("gsi-btn").hidden = true;
+    var back = function () { note.innerHTML = was; $("gsi-btn").hidden = false; };
+    post({ google: resp.credential }, function (r) {
+      back();
+      if (!r.ok) { err.textContent = r.e; err.hidden = false; return; }
+      user.pass = r.pass; startSession(user, r.until);
+    }, function () {
+      // The school's data cannot be reached: the apps still open, and Home offers to sign in again.
+      back(); startSession(user);
+    });
   }
 
   var gsiLoaded = false;
@@ -285,6 +344,7 @@
     if ((t = e.target.closest("[data-sheet]"))) { openSheet(t.dataset.sheet, t); return; }
     if ((t = e.target.closest("[data-open]"))) { var b = t.dataset.open.split("/"); openLink(b[0], b[1]); return; }
     if ((t = e.target.closest("[data-portal]"))) { goTo(cfg.portalUrl); return; }
+    if (e.target.closest("[data-signin]")) { drop(KEY); if (school) school.forget(); show("signin"); setupSignin(); return; }
     if ((t = e.target.closest("[data-go]"))) { show(t.dataset.go); return; }
   });
   $("scrim").addEventListener("click", closeSheet);
@@ -294,6 +354,7 @@
   $("setup-btn").addEventListener("click", function () { startSession({ name: "Setup mode", setup: true }); });
   $("signout").addEventListener("click", function () {
     if (DEMO) { location.href = location.pathname; return; }
+    if (school) school.forget();
     drop(KEY);
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     show("signin"); setupSignin();
@@ -312,5 +373,5 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
-  if (DEMO) startDemo(); else route();
+  if (DEMO) startDemo(); else if (LIVE) startLive(); else route();
 })();

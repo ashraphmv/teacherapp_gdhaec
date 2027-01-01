@@ -248,7 +248,8 @@ var LIST = {
 };
 
 /* ---------------------------------------------------------------- server */
-function run_(fn, args, ok, fail) { app.call(fn, args || [], ok, function (m) { fail(String(m || 'It did not work. Try again.').replace(/^(Error|Exception): /, '')); }); }
+var gen = 0;   // an answer for someone who has signed out is thrown away
+function run_(fn, args, ok, fail) { var g = gen; app.call(fn, args || [], function (v) { if (g === gen) ok(v); }, function (m) { if (g === gen) fail(String(m || 'It did not work. Try again.').replace(/^(Error|Exception): /, '')); }); }
 function loadT() { if (TT && !err.T) return; read('getMyTimetable', [], function (v) { TT = v; err.T = ''; render(); }, function (m) { err.T = m; render(); }); }
 /** Which screens: the Principal (or the office), a Leading Teacher, or a teacher. */
 function pick() {
@@ -402,8 +403,9 @@ function lead() {
 function week() {
   if (err.T) return sec('<p class="nt">' + esc(err.T) + '</p><div class="ch"><button type="button" data-again="week">Try again</button></div>');
   if (!TT) return sec(skel(8));
-  if (!TT.cells.length) return note('You have no lessons this week.');
+  if (!TT.cells.length) return note('You have no lessons in the timetable for ' + sub_() + '.');
   var ps = A.periods.filter(function (p) { return !p.reg || TT.cells.some(function (c) { return c.p === p.p; }); }), g = '<div class="wk"><span></span>' + TT.days.map(function (d) { return '<div class="wd' + (d === A.date ? ' on' : '') + '">' + DAY[dt(d).getDay()].slice(0, 3) + '<small>' + dt(d).getDate() + '</small></div>'; }).join('');
+  var off = TT.off || [];
   ps.forEach(function (p) {
     g += '<div class="wt">' + p.from + '</div>';
     TT.days.forEach(function (d, i) {
@@ -413,6 +415,7 @@ function week() {
     });
   });
   g += '</div>';
+  off.forEach(function (o, i) { if (o && o !== 'Weekend') g += '<p class="m">' + DAY[dt(TT.days[i]).getDay()] + ': ' + esc(o === 'Between terms' ? 'no school' : o) + '</p>'; });
   var z = S.cell && S.cell.split(':'), c = z && TT.cells.filter(function (q) { return q.d === +z[0] && q.p === +z[1]; }), one = c && c[0];
   return g + (one ? '<div class="wi ' + (one.k || '') + '" aria-live="polite"><b>' + esc(one.k === 'sup' ? 'Premises supervision' : c.map(function (q) { return cname(q.c) + ' ' + sj(q.s); }).join(', ')) + ', ' + DAY[dt(TT.days[one.d]).getDay()] + ' at ' + per(one.p).from + '</b><span>' + pn(one.p) + ', until ' + per(one.p).to + (one.k === 'sub' ? '. You are covering for ' + esc(one.of) : '') + '</span></div>' : '<p class="m">Tap a lesson to see its details. Yellow is a lesson you cover, green is premises supervision.</p>');
 }
@@ -459,7 +462,7 @@ function sub_() {
 }
 function page() {
   var T = { lessons: 'Lessons', todo: 'To do', students: 'Students' }[S.tab], hd = T ? top(T, A ? sub_() : '&nbsp;') : homeHead();
-  if (!A) return hd + '<div class="sc"><div class="in">' + (err.A ? sec('<p class="nt"><b>This did not open.</b> ' + esc(err.A) + '</p><div class="ch"><button type="button" data-again="all">Try again</button><button type="button" data-go="apps">Open the apps</button></div>') : sec(skel(4)) + sec(skel(5))) + '</div></div>';
+  if (!A) return hd + '<div class="sc"><div class="in">' + (err.A ? sec('<p class="nt"><b>This did not open.</b> ' + esc(err.A) + '</p><div class="ch">' + (/sign in again/i.test(err.A) ? '<button type="button" data-signin="1">Sign in again</button>' : '<button type="button" data-again="all">Try again</button>') + '<button type="button" data-go="apps">Open the apps</button></div>') : sec(skel(4)) + sec(skel(5))) + '</div></div>';
   return hd + '<div class="sc"><div class="in">' + ({ lessons: lessonsTab, todo: todoTab, students: studentsTab }[S.tab] || homeTab)() + '</div></div>' + foot();
 }
 /** Draws the tab again. The open form is moved over as it is, so nothing typed is lost. */
@@ -695,15 +698,24 @@ document.addEventListener('keydown', function (e) {
 
 /* ---------------------------------------------------------------- start, and stay up to date */
 function start() { loadA(); loadF(); loadW(); loadE(); if (S.ls === 'week') loadT(); }
+var on_ = false;
+function clean() {
+  on_ = false; A = W = FW = EV = TT = P = from_ = null; err = {}; busy = false; RS = {}; F = {}; seq++; gen++;
+  S = { tab: 'home', p: null, moved: 0, le: '', ls: '', op: '', pop: null, f: '', sf: '', cell: null, al: {}, done: [], chg: '' };
+  if (el) el.innerHTML = ''; $('pop').innerHTML = '';
+}
 var last = Date.now();
-function idle() { return el && !el.hidden && !document.hidden && !P && !busy && !S.op && !Object.keys(RS).some(function (k) { return RS[k].busy; }); }
+function idle() { return on_ && el && !el.hidden && !document.hidden && !P && !busy && !S.op && !Object.keys(RS).some(function (k) { return RS[k].busy; }); }
 function fresh(ms) { if (!idle() || Date.now() - last < ms) return; last = Date.now(); loadA(); setTimeout(loadF, 900 + Math.random() * 2000); setTimeout(loadW, 2500 + Math.random() * 3000); setTimeout(loadE, 5000); }
 setInterval(function () { if (A && idle()) { if (!S.moved) S.p = showP(); render(); } fresh(6e5 + Math.random() * 12e4); }, 60000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(12e4); });
 
 return {
-  start: function (a, box_) { app = a; el = box_; start(); },
-  show: function (tab) { if (busy) return; S.op = ''; go(tab, 1); },
+  start: function (a, box_) { app = a; el = box_; },
+  /** Someone signed in, or signed out: nothing of the person before stays. */
+  forget: function () { clean(); },
+  fresh: function () { clean(); },
+  show: function (tab) { if (busy) return; S.op = ''; go(tab, 1); if (!on_) { on_ = true; start(); } },
   plus: function () { if (A) form('new'); },
   close: function () { if (S.pop && !busy) { from_ = null; shut(); } }
 };

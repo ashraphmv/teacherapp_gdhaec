@@ -20,6 +20,11 @@ window.TC_CONFIG = {
   /* Days before a teacher must sign in again on the same phone. */
   sessionDays: 30,
 
+  /* The school's data for the Home, Lessons, To do and Students screens.
+     Paste the web app address of the phone link here: the deployment of Today
+     whose access is "Anyone". While this is empty, the app shows the Apps screen only. */
+  apiUrl: "",
+
   /* The portal website (opened from the Website tab and Profile). */
   portalUrl: "https://teacherconnect.gdhaec.edu.mv",
 

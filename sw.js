@@ -4,7 +4,7 @@
 var APP_VERSION = "2.2.0";
 var CACHE = "tc-" + APP_VERSION;
 var SHELL = [
-  "./", "index.html", "app.css?v=" + APP_VERSION, "app.js?v=" + APP_VERSION, "config.js?v=" + APP_VERSION, "manifest.webmanifest",
+  "./", "index.html", "app.css?v=" + APP_VERSION, "app.js?v=" + APP_VERSION, "config.js?v=" + APP_VERSION, "school.js?v=" + APP_VERSION, "manifest.webmanifest",
   "icons/logo.png", "icons/logo-white.png", "icons/icon-192.png", "icons/icon-512.png",
   "icons/favicon-32.png", "icons/apple-touch-icon.png"
 ];

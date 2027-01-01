@@ -75,9 +75,9 @@
     return {
       call: callFn,
       avatar: function () { var s = getSession(); return s && s.picture ? '<span class="avatar" style="background-image:url(&quot;' + esc(s.picture.replace(/["\\()]/g, "")) + '&quot;)"></span>' : esc(initials(s && s.name)); },
-      openModule: function (id) { school.close(); openLink(id); },
+      openModule: function (id) { var b = id.split("/"); school.close(); openLink(b[0], b[1]); },
       tab: function (name) { if (current !== name) show(name, true); },
-      plus: function (on) { $("plus").hidden = !on; }
+      plus: function (on, up) { $("plus").hidden = !on; $("plus").classList.toggle("up", !!up); }
     };
   }
   function startLive() {

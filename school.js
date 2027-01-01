@@ -15,6 +15,7 @@ var ico = function (p, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke=
 var IC = {
   find: ico('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), x: ico('<path d="M6 6l12 12M18 6L6 18"/>', 2.3),
   house: ico('<path d="M4 11l8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM10 20.500v-6h4v6"/>'),
+  phone: ico('<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>'),
   eye: ico('<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   people: ico('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.300a6.500 6.500 0 0 1 3.500 5.700"/>'),
   file: ico('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
@@ -470,7 +471,7 @@ function render() {
   if (!el || el.hidden) return;
   var old = $('box'), sc = el.querySelector('.sc'), ch = el.querySelector('.chips'), y = sc ? sc.scrollTop : 0, x = ch ? ch.scrollLeft : 0, act = document.activeElement, keepF = old && old.contains(act);
   if (old) old.remove();
-  el.innerHTML = page(); app.plus(!!A && !S.op && (S.tab !== 'lessons' || S.ls !== 'mine' && S.ls !== 'week'));
+  el.innerHTML = page(); app.plus(!!A && !S.op, !!A && !!canMark());
   if (A && S.pop && S.pop !== 'form') drawPop();
   if (S.op) { var n = $('box'); if (n && old) { n.replaceWith(old); if (keepF) act.focus({ preventScroll: true }); } else if (!n && !busy) { S.op = ''; P = null; seq++; return render(); } }
   sc = el.querySelector('.sc'); if (sc) sc.scrollTop = y; ch = el.querySelector('.chips'); if (ch) ch.scrollLeft = x;
@@ -559,8 +560,22 @@ var FORM = {
   },
 
   'new': function () {
-    var q = [['home', 'Send a student home', 'Marks the rest of the day Excused', 'house', 'red', !A.noSchool], ['duty', 'Log a duty', 'One that is not on your timetable', 'eye', 'green', W && W.canLog && !A.noSchool], ['mtg', 'Log a meeting', 'Department or grade', 'people', 'sky', W && W.week], ['week', 'Weekly report', W && W.week ? 'Due ' + shortDay(W.week.report.due) + ' at ' + W.week.report.due.slice(11) : '', 'file', 'purple', W && W.week], ['leave', 'Grant official leave', 'School events and approved leave', 'cal', 'amber', A.me.admin]].filter(function (x) { return x[5]; });
-    show({ t: 'New', b: q.map(function (x) { return '<button type="button" class="qr" data-form="' + x[0] + '"><span class="ic c-' + x[4] + '">' + IC[x[3]] + '</span><span><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small></span></button>'; }).join('') || none('There is nothing to add today.') });
+    var ok = W && W.ok, l = startLesson(), q = [
+      ['le', l, 'Mark attendance', l && !A.noSchool ? esc(title(byKey(l))) + ', ' + per(byKey(l).p).from : '', 'cal', 'sky', l && !A.noSchool],
+      ['form', 'home', 'Send a student home', 'Marks the rest of the day Excused', 'house', 'red', !A.noSchool],
+      ['form', 'calls', 'Log a parent call', 'For a student who is absent', 'phone', 'green', FW && FW.cases.some(function (c) { return c.canAct; })],
+      ['pop', 'cov', 'Assign a substitute', cover().filter(function (x) { return x.gap && !ended(x.p); }).length + ' lessons with no teacher', 'people', 'amber', A.me.canSub && !A.noSchool],
+      ['form', 'duty', 'Log a duty', 'One that is not on your timetable', 'eye', 'green', ok && W.canLog && !A.noSchool],
+      ['form', 'mtg', 'Log a meeting', 'Department or grade', 'people', 'sky', ok && W.week],
+      ['form', 'week', 'Weekly report', ok && W.week ? 'Due ' + shortDay(W.week.report.due) + ' at ' + W.week.report.due.slice(11) : '', 'file', 'purple', ok && W.week],
+      ['form', 'leave', 'Grant official leave', 'School events and approved leave', 'cal', 'amber', A.me.admin]
+    ].filter(function (x) { return x[6]; }), links = [['me/observations', 'Observations and reviews'], ['me/reflection', 'Write a reflection'], ['shine/myshine', 'My Shine']];
+    show({ t: 'Quick actions', b: q.map(function (x) { return '<button type="button" class="qr" data-' + x[0] + '="' + esc(x[1]) + '"><span class="ic c-' + x[5] + '">' + IC[x[4]] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>'; }).join('') + '<div class="lab">Open in the app</div><div class="ch">' + links.map(function (x) { return '<button type="button" data-link="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' });
+  },
+  /** Choose the student first, then write the call. The ones who need a call today come first. */
+  calls: function () {
+    var a = FW.cases.filter(function (c) { return c.canAct; }).sort(function (x, y) { return (y.mine && y.need === 'call' ? 1 : 0) - (x.mine && x.need === 'call' ? 1 : 0) || y.days - x.days; });
+    show({ t: 'Log a parent call', s: 'Choose the student', b: a.map(function (c) { return '<button type="button" class="pic" data-form="call:' + esc(c.id) + '"><strong>' + esc(c.name) + ', ' + esc(cname(c.c)) + '</strong><span class="m">Absent ' + pl(c.days, 'day', 'days') + (c.mine && c.need === 'call' ? '. <b class="late">Call today</b>' : '') + '</span></button>'; }).join('') });
   },
   find: function () { S.q = ''; show({ t: 'Find', b: '<input type="search" id="q" autocomplete="off" placeholder="Student, teacher or class" aria-label="Student, teacher or class"><div id="found"></div>' }); $('q').focus(); },
   home: function () { studentForm('Send a student home', function () { F.period = String(cur() === null || cur() === reg() ? (A.periods.filter(function (p) { return !p.reg && !ended(p.p); })[0] || { p: '' }).p : cur()); return fld('From', opts('period', slots().filter(function (p) { return !p.reg; }).map(function (p) { return [String(p.p), 'P' + p.p + ', ' + p.from]; }))) + fld('Reason', opts('why', ['Illness', 'Parent request', 'Family emergency', 'Other'])) + fld('', area('nt', 'Note (optional)')) + '<p class="hint">The rest of the day is marked Excused. No email goes to the parent until you press Email parent.</p>'; }, 'Send home', function (st) {

@@ -3,7 +3,7 @@
    or with the sample in sample.js: add ?demo=teacher, ?demo=lead or ?demo=principal to the address. */
 (function () {
   "use strict";
-  var APP_VERSION = "2.2.0";
+  var APP_VERSION = "2.3.0";
   var cfg = window.TC_CONFIG || {};
   var domain = String(cfg.schoolDomain || "").toLowerCase();
   var KEY = "tc.session", KEY_INSTALL = "tc.installDismissed";

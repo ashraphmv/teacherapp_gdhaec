@@ -4,6 +4,12 @@ The app is a small website (the "launcher") that teachers install on their phone
 It signs them in with their school Google account and opens your Apps Script modules.
 Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 
+## Version 2.3
+
+- **Report my absence** in the + button: for substitution only, full days. It goes to the HoD and the substitution team. Once accepted, substitutes are chosen in To do, for lessons, the morning register and premises supervision.
+- Home shows who is absent today, without the reason.
+- Smaller text in the blue card on Home.
+
 ## Version 2.2
 
 - Five screens: **Home**, **Lessons**, **To do**, **Students** and **Apps**, with a round **+** button for quick actions.

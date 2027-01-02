@@ -1,4 +1,4 @@
-/* Teacher Connect 2.2 — school navy and blue, with mild supporting colours. */
+/* Teacher Connect 2.3 — school navy and blue, with mild supporting colours. */
 :root{
   color-scheme:light;
   --bg:#F3F7FA; --surface:#FFFFFF; --ink:#0E2233; --muted:#52646F; --line:#DDE6ED;
@@ -160,13 +160,13 @@ svg{width:22px;height:22px;flex:none}
 .back{flex:none;width:44px;height:44px;margin:-4px -4px -4px -10px;padding:0;border:0;background:none;color:#fff;display:grid;place-items:center}
 
 /* Home */
-.now{background:#CFE6F7;border-radius:20px;padding:16px;box-shadow:inset 0 0 0 1.5px #86BFE6}
+.now{background:#CFE6F7;border-radius:18px;padding:13px 16px;box-shadow:inset 0 0 0 1.5px #86BFE6}
 .nr{display:flex;align-items:center;gap:12px}
 .nx{flex:1;min-width:0}
-.now .tag{font-size:13.5px;font-weight:700;color:var(--blue)}
+.now .tag{font-size:13px;font-weight:700;color:var(--blue)}
 .now .tag.r{color:#94291A}
-.now h2{font-size:25px;line-height:1.2;color:var(--navy)}
-.now p{margin-top:9px;font-size:14px;color:#33505F}
+.now h2{font-size:19px;line-height:1.25;color:var(--navy)}
+.now p{margin-top:5px;font-size:13.5px;color:#33505F}
 .school .big{flex:none;min-height:38px;padding:0 16px;border-radius:19px;background:var(--blue);color:#fff;font-weight:600;font-size:14px}
 .pb{display:flex;align-items:center;gap:10px;margin-top:12px}
 .pb span{font-size:13px;font-weight:600;color:var(--navy)}
@@ -362,6 +362,44 @@ button.tx{min-height:44px}
 .sk:nth-child(even){width:72%}
 @keyframes sk{to{opacity:.45}}
 .toast.r{background:#94291A}
+
+/* A teacher's absence */
+.now.cov{background:#FBEBC4;box-shadow:inset 0 0 0 1.5px #E5C878}
+.now.cov .tag,.now.cov p{color:#6B4700}.now.cov h2{color:#4A3200}
+.now .cv span{display:block;margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,.65);color:#4A3200;font-size:14px}
+.now.sm{padding:10px 14px}.now.sm p{margin:0}
+.now.abs h2{margin-top:1px}
+.now.abs .ch{margin:11px 0 0}
+.now.yes{background:#E3F3E7;box-shadow:inset 0 0 0 1.5px #9FD3AD}.now.yes .tag{color:#127A2C}.now.yes h2{color:#135C27}.now.yes p{color:#2F5B3B}
+.now.no{background:#FCE8E6;box-shadow:inset 0 0 0 1.5px #EDB5AE}.now.no .tag{color:#94291A}.now.no h2{color:#7A2014}.now.no p{color:#6B2A20}
+.school .aw{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(11,63,102,.12)}
+.aw .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw em{font-style:normal;font-weight:600;font-size:13.5px;color:var(--blue)}
+.school .aw .ic,.rw .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.aw .ic svg,.rw .ic svg{width:20px;height:20px}
+.rq .rw{min-height:0;padding:12px 0 0}
+.rq .ch{margin:10px 0 12px 49px}
+.qt{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.rq .qt{margin-left:49px}
+.school .ch .b,#pop .ch .b{min-height:36px;padding:0 18px;border-radius:18px;background:var(--blue);color:#fff;box-shadow:none;font-size:13.5px}
+.fld i,.f>span i{font-style:normal;font-weight:500;color:var(--muted)}
+.wkd{border-top:1px solid #E7EEF3}
+.wkd summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none}
+.wkd summary::-webkit-details-marker{display:none}
+.wkd strong{flex:1;font-weight:600}
+.wkd em{font-style:normal;font-size:13px;font-weight:600;color:var(--blue)}
+.wkd[open] em{display:none}
+.wkd textarea{margin-bottom:10px;min-height:60px!important}
+.cvr{display:flex;gap:11px;padding:12px 0;border-top:1px solid #E7EEF3}
+.cvr:first-child{border:0}
+.cvr>div{flex:1;min-width:0}
+.cvr strong{font-weight:600}
+.cvr .ch{margin:8px 0 0}
+.cs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:4px 5px 4px 12px;border-radius:12px;background:#FBEBC4;color:#6B4700;font-weight:600;font-size:14px}
+#pop .cs button{min-height:34px;padding:0 13px;border-radius:17px;background:#fff;color:var(--ink);font-weight:600;font-size:13px}
+#pop .ch .pk{padding:5px 13px;border-radius:14px;background:#E4F1FA;box-shadow:none;color:var(--blue);line-height:1.25}
+.pk b{display:block;font-weight:600}.pk small{font-size:12px;font-weight:500;color:var(--muted)}
+#pop .ch .lk{background:none;box-shadow:none;color:var(--blue);padding:0 6px}
 
 /* The strip on top when the sample data is open */
 .demo{flex:none;display:flex;align-items:center;gap:4px;padding:var(--st) 8px 0 14px;background:#FBEBC4;color:#6B4700;font-size:13px}

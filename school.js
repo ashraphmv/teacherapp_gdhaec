@@ -1,11 +1,11 @@
 /* Teacher Connect: the Home, Lessons, To do and Students screens.
    app.js starts this with TC_SCHOOL.start(app). Every answer comes through app.call(name, values, ok, fail),
    so these screens do not know or care where the data is kept.
-   A = the school day, FW = absence follow-up, W = Monitoring and Evaluation, EV = school calendar, TT = my week. */
+   A = the school day, AB = teachers' absences for substitution, FW = absence follow-up, W = Monitoring and Evaluation, EV = school calendar, TT = my week. */
 window.TC_SCHOOL = (function () {
 "use strict";
 var app = null, el = null;
-var A = null, W = null, FW = null, EV = null, TT = null, err = {}, at0 = 0, busy = false, view = 'teacher';
+var A = null, W = null, FW = null, EV = null, TT = null, AB = null, err = {}, at0 = 0, busy = false, view = 'teacher';
 var S = { tab: 'home', p: null, moved: 0, le: '', ls: '', op: '', pop: null, f: '', sf: '', cell: null, al: {}, done: [], chg: '' };
 var RS = {};                       // the class lists opened today, with taps that are not saved yet
 var P = null, F = {}, seq = 0;     // the open form
@@ -13,6 +13,7 @@ var from_ = null;                  // the list to go back to when a form closes
 var STAT = { P: 'Present', L: 'Late', E: 'Excused', A: 'Absent' };
 var ico = function (p, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
 var IC = {
+  away: ico('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M17 8l4 4M21 8l-4 4"/>'),
   find: ico('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), x: ico('<path d="M6 6l12 12M18 6L6 18"/>', 2.3),
   house: ico('<path d="M4 11l8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM10 20.500v-6h4v6"/>'),
   phone: ico('<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>'),
@@ -60,12 +61,12 @@ var tmr; function toast(m, bad) { var t = $('toast'); t.textContent = m; t.class
 /** For reading: tries again by itself when many people open the page at the same moment. */
 function read(fn, args, ok, fail, n) {
   n = n || 0;
-  run_(fn, args, ok, function (m) { if (n < 3 && !/not on|not registered|access|permission|not found|sign in|not there/i.test(m)) setTimeout(function () { read(fn, args, ok, fail, n + 1); }, 900 * (n + 1) + Math.random() * 1500); else fail(m); });
+  run_(fn, args, ok, function (m) { if (n < 3 && !/not on|not registered|access|permission|not found|sign in|not there|does not exist/i.test(m)) setTimeout(function () { read(fn, args, ok, fail, n + 1); }, 900 * (n + 1) + Math.random() * 1500); else fail(m); });
 }
 function loadA(done) {
   read('getSchool', [], function (v) {
     if (!v) { err.A = 'No answer from Student Attendance.'; return render(); }
-    if (A && A.date !== v.date) { RS = {}; S.done = []; S.le = ''; S.moved = 0; loadF(); loadW(); loadE(); }
+    if (A && A.date !== v.date) { RS = {}; S.done = []; S.le = ''; S.moved = 0; loadF(); loadW(); loadE(); loadB(); }
     v.students.forEach(function (s) { s.name = nice(s.name); }); v.home.forEach(function (h) { h.studentName = nice(h.studentName); });
     A = v; err.A = ''; at0 = Date.now(); pick(); render(); if (done) done();
   }, function (m) { err.A = m; render(); });
@@ -74,12 +75,21 @@ function loadF() { read('getFollow', [], function (v) { v.cases.forEach(function
 function loadW() { read('getWork', [], function (v) { W = v || { ok: false, message: 'No answer from Monitoring and Evaluation.' }; err.W = W.ok ? '' : W.message; pick(); render(); }, function (m) { err.W = m; W = W || { ok: false }; render(); }); }
 function loadE() { read('getEvents', [], function (v) { EV = v; render(); }, function (m) { EV = { ok: false, message: m }; render(); }); }
 
+function loadB() {
+  read('getAbsence', [], function (v) {
+    [v.mine, v.ask, v.cover, v.away].forEach(function (l) { l.forEach(function (x) { x.name = nice(x.name); x.dept = String(x.dept || '').replace(/_/g, ' '); (x.lessons || []).forEach(function (y) { y.sub = nice(y.sub); }); }); });
+    v.work.forEach(function (x) { x['for'] = nice(x['for']); }); AB = v; render();
+  }, function () { AB = null; render(); });
+}
+
 /* ---------------------------------------------------------------- what is mine */
 function lk(l) { return l.p + '|' + l.c + '|' + l.s; }
 function byKey(k) { return A.lessons.filter(function (l) { return lk(l) === k; })[0]; }
-function mine() { var me = A.me.email; return A.lessons.filter(function (l) { return l.sub === me || (l.t.indexOf(me) >= 0 && !(l.sub && l.of === me)); }); }
+function mine() { var me = A.me.email; return A.lessons.filter(function (l) { return l.sub === me || (l.t.indexOf(me) >= 0 && !(l.of === me && (l.sub || l.gap))); }); }
 function covered() { var me = A.me.email; return A.lessons.filter(function (l) { return l.sub && l.of === me && l.sub !== me; }); }
-function duties() { return W && W.ok && W.duties || []; }
+function duties() { return W && W.ok && !amAway() && W.duties || []; }
+/** The signed-in teacher is absent today. */
+function amAway() { var me = A && A.me.email; return !!AB && AB.away.some(function (x) { return x.email === me; }); }
 function title(l) { return cname(l.c) + (l.p === reg() ? ' register' : l.s ? ' ' + sj(l.s) : ''); }
 function inView(c) { return view === 'principal' || (view === 'lead' ? A.me.grades.indexOf(gradeOf(c)) >= 0 : A.me.classes.indexOf(c) >= 0); }
 function classes() { return A.classes.filter(function (c) { return inView(c.id); }); }
@@ -234,6 +244,12 @@ var LIST = {
       return '<div class="grp" style="padding:12px 0"><strong style="font-weight:600">' + esc(nm(e)) + '</strong>' + (why ? '<div class="m">' + esc(why) + '</div>' : '') + '<div class="ls">' + (by[e].map(function (l) { return '<span class="' + (l.gap ? 'x' : ended(l.p) ? 'o' : 'g') + '">' + per(l.p).from + ' ' + esc(cname(l.c)) + ', ' + esc(l.gap ? 'nobody yet' : nm(l.sub)) + '</span>'; }).join('') || '<span class="o">No lessons to cover</span>') + '</div>' + (A.me.canSub ? by[e].filter(function (l) { return l.gap && !ended(l.p); }).map(function (l) { return '<button type="button" class="lk" data-pop="class:' + esc(cls(l.c)[0]) + ':' + l.p + '">Choose for ' + esc(cname(l.c)) + ' at ' + per(l.p).from + '</button>'; }).join(' &nbsp; ') : '') + '</div>';
     }).join('') || none('No teacher is entered as away.') };
   },
+  away: function () { return { t: 'Teachers absent today', s: longDay(A.date), b: AB.away.map(function (x) { var g = gaps(x.email), l = A.lessons.filter(function (y) { return y.of === x.email; }); return grp('<span class="ic c-red">' + IC.away + '</span>' + tx(esc(x.name), esc(x.dept)) + (l.length ? '<span class="st ' + (g ? 'r' : 'k') + '">' + (g ? pl(g, 'lesson', 'lessons') + ' not covered' : 'All covered') + '</span>' : '')); }).join('') || none('Nobody is absent today.') }; },
+  myabs: function (id) { var r = AB && AB.mine.filter(function (x) { return x.id === id; })[0]; return r ? { t: 'My absence', s: longDay(r.date) + ', ' + r.type.toLowerCase(), b: absCard(r, 1) } : { t: 'My absence', b: none('This absence was cancelled.') }; },
+  req: function (id) {
+    var r = reqOf(id); if (!r) return { t: 'Absence', b: none('This request was cancelled.') };
+    return { t: r.name, s: r.type + ', ' + longDay(r.date), b: '<p class="qt">' + esc(r.reason) + '</p><p class="m">' + esc((r.status === 'Waiting' ? 'Waiting for ' + r.hod + '. Sent ' + shortDay(r.sent) + ' at ' + clock(r.sent) : r.status + ' by ' + r.by + ' on ' + shortDay(r.at) + ' at ' + clock(r.at)) + '.' + (r.note ? ' ' + r.note : '')) + '</p>' + (r.can ? '<div class="ch">' + (r.status !== 'Accepted' ? '<button type="button" class="b" data-ans="' + r.id + '">Accept</button>' : '') + (r.status !== 'Declined' ? '<button type="button" data-form="decline:' + r.id + '">Decline</button>' : '') + '</div>' : '') + sec(r.lessons.map(function (l) { return grp(tm(l.p) + tx(esc(title(l)), esc(l.work)) + (r.status === 'Accepted' ? '<span class="st ' + (l.sub ? 'k' : 'r') + '">' + (l.sub ? esc(l.sub) : 'No teacher') + '</span>' : '')); }).join('') || none('No lessons on that day.')) };
+  },
   ev: function () { return { t: 'School events today', b: evList().map(function (e) { return grp('<span class="tm">' + (e.all ? 'All day' : e.from) + '</span>' + tx(esc(e.title), esc((e.all ? '' : 'Until ' + e.to + '. ') + e.place)), '', 's'); }).join('') }; },
   'class': function (c, p) {
     p = +p; var k = classOf(c), a = at(c, p), R = p === reg(), t = classTeacher(c), rk = 'reg:' + c, out = A.students.filter(function (s) { return s.c === c && (s.s === 'Absent' || s.s === 'Excused'); });
@@ -295,11 +311,16 @@ function nowCard() {
   var z = next.filter(function (y) { return y !== x; })[0], isOn = x.p === c, missed = ended(x.p), q = per(x.p);
   var tag = x.d ? missed ? 'Premises, ' + q.from + ', not logged' : isOn ? 'Premises, until ' + q.to : 'Premises, at ' + q.from : isOn ? 'Now, until ' + q.to : missed ? q.from + ', not marked' : 'Next, at ' + q.from;
   var btn = x.d ? started(x.p) ? '<button type="button" class="big" data-form="duty:' + x.p + '">Log it</button>' : '' : '<button type="button" class="big" data-le="' + esc(lk(x.l)) + '">' + (x.l.m || !started(x.p) ? 'Open' : 'Mark class') + '</button>';
-  return blue(tag, x.d ? 'Supervision' : esc(title(x.l)), btn, z ? 'Next: ' + name(z) + ' at ' + per(z.p).from : isOn || missed ? 'Nothing after this today' : '', isOn && !x.d ? q : null, missed);
+  return blue(tag, x.d ? 'Supervision' : esc(title(x.l)), btn, z ? 'Next: ' + name(z) + ' at ' + per(z.p).from : isOn || missed ? 'Nothing after this today' : '', isOn && !x.d ? q : null, missed, x.l && x.l.sub === A.me.email ? coverNote(x.l) : '');
 }
-function blue(tag, t, btn, nx, q, red) {
+/** For a substitute: who it is for, and the work that was left. */
+function coverNote(l) {
+  var w = AB && AB.work.filter(function (x) { return x.p === l.p && cls(x.c).join() === cls(l.c).join(); })[0];
+  return '<p class="cv">You are covering for ' + esc(nm(l.of)) + (w && w.work ? '<span><b>Work left:</b> ' + esc(w.work) + '</span>' : '') + '</p>';
+}
+function blue(tag, t, btn, nx, q, red, cov) {
   var left = q ? mins(q.to) - now() : 0;
-  return '<section class="now"><div class="nr"><div class="nx">' + (tag ? '<div class="tag' + (red ? ' r' : '') + '">' + tag + '</div>' : '') + '<h2>' + t + '</h2></div>' + btn + '</div>' + (q ? '<div class="pb"><u><b style="width:' + Math.round(100 - left / (mins(q.to) - mins(q.from)) * 100) + '%"></b></u><span>' + pl(left, 'minute', 'minutes') + ' left</span></div>' : '') + (nx ? '<p>' + nx + '</p>' : '') + '</section>';
+  return '<section class="now' + (cov ? ' cov' : '') + '"><div class="nr"><div class="nx">' + (tag ? '<div class="tag' + (red ? ' r' : '') + '">' + tag + '</div>' : '') + '<h2>' + t + '</h2></div>' + btn + '</div>' + (q ? '<div class="pb"><u><b style="width:' + Math.round(100 - left / (mins(q.to) - mins(q.from)) * 100) + '%"></b></u><span>' + pl(left, 'minute', 'minutes') + ' left</span></div>' : '') + (cov || '') + (nx ? '<p>' + nx + '</p>' : '') + '</section>';
 }
 function schoolCard() {
   if (A.noSchool) return nowCard();
@@ -334,7 +355,66 @@ function evCard() {
   if (!l.length) return '<div class="evc">' + h + (EV ? '<p>' + (EV.ok ? 'No events today.' : 'The school calendar did not open.') + '</p>' : skel(2)) + '</div>';
   return '<button type="button" class="evc" data-pop="ev">' + h + s.map(function (e) { return '<span class="ev' + (!e.all && mins(e.to) <= n ? ' past' : '') + '"><b>' + (e.all ? 'All day' : e.from) + '</b><span><strong>' + esc(e.title) + '</strong><small>' + esc(e.place) + '</small></span></span>'; }).join('') + '</button>';
 }
-function homeTab() { return (view === 'principal' ? schoolCard() : nowCard()) + (A.noSchool ? '' : cards()) + evCard(); }
+function homeTab() {
+  var m = AB ? AB.mine : [], now_ = m.filter(function (r) { return r.date === A.date; }), later = m.filter(function (r) { return r.date !== A.date; });
+  return now_.map(function (r) { return absCard(r, 1); }).join('') + (view === 'principal' ? schoolCard() : amAway() ? '' : nowCard()) + laterCards(later) + awayRow() + (A.noSchool || amAway() && view === 'teacher' ? '' : cards()) + evCard();
+}
+
+/* ---------------------------------------------------------------- a teacher's absence, for substitution */
+function dayWord(d) { return d === A.date ? 'today' : longDay(d); }
+function clock(t) { return String(t || '').slice(11, 16); }
+function nl(l) { var g = l.filter(function (x) { return x.p === reg(); }).length, n = l.length - g; return (g ? 'Register' + (n ? ' and ' : '') : '') + (n || !g ? pl(n, 'lesson', 'lessons') : ''); }
+/** My own request: waiting, accepted or declined. full: with the lessons under it. */
+function absCard(r, full) {
+  var k = r.status === 'Accepted' ? ' yes' : r.status === 'Declined' ? ' no' : '', n = r.lessons.filter(function (l) { return !l.sub; }).length, past = r.date === A.date && r.lessons.length && started(r.lessons[0].p);
+  var t = r.status === 'Waiting' ? 'Waiting for ' + r.hod : r.status + ' by ' + r.by, b = r.status === 'Waiting' ? 'Sent at ' + clock(r.sent) + '. The substitution team can see it too.' : r.status === 'Declined' ? r.note : !r.lessons.length ? 'You have no lessons on that day.' : n ? (n === r.lessons.length ? 'Substitutes are not chosen yet.' : n + ' of ' + r.lessons.length + ' still need a substitute.') : 'Everything is covered.';
+  var acts = (r.status === 'Waiting' ? '<button type="button" data-form="absedit:' + r.id + '">Change</button>' : '') + (r.status !== 'Declined' && !(r.status === 'Accepted' && past) ? '<button type="button" data-form="abscancel:' + r.id + '">Cancel it</button>' : '') + (!full && r.status !== 'Declined' && r.lessons.length ? '<button type="button" data-pop="myabs:' + r.id + '">Lessons and work</button>' : '');
+  return '<section class="now abs' + k + '"><div class="tag">Your absence, ' + dayWord(r.date) + '</div><h2>' + esc(t) + '</h2><p>' + esc(b) + '</p>' + (acts ? '<div class="ch">' + acts + '</div>' : '') + '</section>' + (full && r.status !== 'Declined' ? absWork(r) : '');
+}
+function absWork(r) { return r.lessons.length ? h2('My lessons and work') + sec(r.lessons.map(function (l, i) { return grp(tm(l.p) + '<span class="tx"><strong>' + esc(title(l)) + '</strong><span class="m">' + esc(l.work || 'No work left yet') + '</span>' + (r.status === 'Accepted' ? '<span class="stt ' + (l.sub ? 'k' : '') + '">' + (l.sub ? esc(l.sub) + ' covers' : 'No substitute yet') + '</span>' : '') + '</span><button type="button" class="ab" data-form="abswork:' + r.id + ':' + i + '">' + (l.work ? 'Change' : 'Add work') + '</button>'); }).join('')) : ''; }
+/** The next one in full size, the others in one line each. */
+function laterCards(a) { return a.length ? absCard(a[0]) + (a.length > 1 ? sec(a.slice(1).map(function (r) { return grp('<button type="button" class="tx" data-pop="myabs:' + r.id + '"><strong>Absent on ' + longDay(r.date) + '</strong><span class="stt ' + (r.status === 'Accepted' ? 'k' : r.status === 'Waiting' ? 'g' : '') + '">' + (r.status === 'Waiting' ? 'Waiting for ' + esc(r.hod) : r.status + ' by ' + esc(r.by)) + '</span></button>'); }).join('')) : '') : ''; }
+function gaps(e) { return A.lessons.filter(function (l) { return l.of === e && l.gap && !ended(l.p); }).length; }
+function awayRow() {
+  if (!AB || A.noSchool || !AB.away.length || view === 'principal') return '';
+  return '<button type="button" class="aw" data-pop="away"><span class="ic c-red">' + IC.away + '</span><span class="tx"><strong>' + pl(AB.away.length, 'teacher', 'teachers') + ' absent today</strong><span class="m">' + esc(AB.away.map(function (x) { return x.name; }).join(', ')) + '</span></span><em>See list</em></button>';
+}
+function absInfo(r, short_) { return esc((r.date === A.date ? 'Today' : longDay(r.date)) + ', ' + nl(r.lessons).toLowerCase() + (short_ ? '' : '. Sent ' + (r.sent.slice(0, 10) === A.date ? 'at ' : shortDay(r.sent) + ' at ') + clock(r.sent))); }
+/** In To do: requests that wait for me. */
+function askPart() {
+  if (!AB || !AB.ask.length) return '';
+  return h2('Absence requests', AB.ask.length) + sec(AB.ask.map(function (r) { var k = 'x:' + r.id; return '<div class="grp rq"><div class="rw"><span class="ic c-amber">' + IC.away + '</span><span class="tx"><strong>' + esc(r.name) + ', ' + esc(r.type.toLowerCase()) + '</strong><span class="m">' + absInfo(r) + '</span></span></div><p class="qt">' + esc(r.reason) + '</p><div class="ch"><button type="button" class="b" data-ans="' + r.id + '">Accept</button>' + '<button type="button" data-op="' + k + '" data-act="decline:' + r.id + '" aria-expanded="' + (S.op === k) + '">Decline</button></div>' + (S.op === k ? '<div class="box" id="box"></div>' : '') + '</div>'; }).join(''));
+}
+/** In To do, for those who choose substitutes: everyone absent or waiting, day by day. */
+function coverPart() {
+  if (!AB || !AB.team) return '';
+  var seen = {}, days = {}, put_ = function (d, h) { (days[d] = days[d] || []).push(h); }, asked = AB.ask.map(function (r) { return r.id; });
+  AB.cover.forEach(function (r) {
+    if (r.status === 'Accepted') seen[r.date + r.email] = 1;
+    if (asked.indexOf(r.id) >= 0 || r.email === A.me.email && r.status !== 'Accepted') return;
+    var n = r.lessons.filter(function (l) { return !l.sub; }).length, m = absInfo(r, 1) + (r.status === 'Accepted' ? '. Accepted by ' + esc(r.by) : r.status === 'Waiting' ? '. Sent at ' + clock(r.sent) : '');
+    var st = r.status === 'Accepted' ? !r.lessons.length ? '<span class="stt k">No lessons to cover</span>' : n ? '<span class="stt">' + (n === r.lessons.length ? 'Nothing is covered yet' : n + ' of ' + r.lessons.length + ' not covered') + '</span>' : '<span class="stt k">All covered</span>' : r.status === 'Declined' ? '<span class="stt g">Declined by ' + esc(r.by) + '</span>' : r.late ? '<span class="stt">No answer from the HoD by ' + AB.cutoff + '</span>' : '<span class="stt g">Waiting for ' + esc(r.hod) + '</span>';
+    var b = r.status === 'Accepted' ? '<button type="button" class="ab" data-form="cover:' + r.date + ':' + r.email + '">' + (n ? 'Choose substitutes' : 'See or change') + '</button>' : r.status === 'Waiting' && r.late ? '<button type="button" class="ab" data-ans="' + r.id + '" data-then="1">Accept and cover</button>' : '';
+    put_(r.date, covRow('<button type="button" class="tx" data-pop="req:' + r.id + '"><strong>' + esc(r.name) + '</strong><span class="m">' + m + '</span>' + st + '</button>', b));
+  });
+  if (!A.noSchool) AB.away.forEach(function (x) {   // entered in the Admin Console, without a request
+    if (seen[A.date + x.email]) return;
+    var l = A.lessons.filter(function (y) { return y.of === x.email; }), n = l.filter(function (y) { return y.gap; }).length;
+    put_(A.date, covRow(tx(esc(x.name), 'Entered in the Admin Console').replace(/<\/span>$/, '<span class="stt ' + (n ? '' : 'k') + '">' + (n ? n + ' of ' + l.length + ' not covered' : l.length ? 'All covered' : 'No lessons to cover') + '</span></span>'), '<button type="button" class="ab" data-form="cover:' + A.date + ':' + x.email + '">' + (n ? 'Choose substitutes' : 'See or change') + '</button>'));
+  });
+  var k = Object.keys(days).sort(); if (!k.length) return '';
+  return k.map(function (d) { return h2('Substitution', d === A.date ? 'today' : longDay(d)) + sec(days[d].join('')); }).join('') + (AB.cover.some(function (r) { return r.status === 'Waiting' && !r.late && asked.indexOf(r.id) < 0; }) ? '<p class="m">A waiting request is shown early so that you can plan. If the HoD has not answered by ' + AB.cutoff + ' on the day, you can accept it here.</p>' : '');
+}
+function covRow(t, b) { return '<div class="grp rq"><div class="rw"><span class="ic c-amber">' + IC.away + '</span>' + t + '</div>' + (b ? '<div class="ch">' + b + '</div>' : '') + '</div>'; }
+function reqOf(id) { return AB && AB.ask.concat(AB.cover, AB.mine).filter(function (r) { return r.id === id; })[0]; }
+function answer(el, id, then) {
+  var r = reqOf(id); quick(el, 'answerAbsence', [{ id: id, accept: true }], function (v) {
+    AB.ask = AB.ask.filter(function (x) { return x.id !== id; }); S.done.push({ t: 'Accepted the absence of ' + r.name, s: dayWord(r.date).replace(/^t/, 'T') });
+    render(); toast('Accepted' + (v.freed ? '. ' + pl(v.freed, 'lesson', 'lessons') + ' they were covering need a new substitute' : '')); loadB(); loadA();
+    if (then) { from_ = null; form('cover:' + r.date + ':' + r.email); }
+  });
+}
+function wkey(l) { return Number(l.p) + '|' + cls(l.c).map(function (x) { return x.toLowerCase().replace(/[\s_]+/g, ''); }).sort().join(';') + '|' + String(l.s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 
 /* ---------------------------------------------------------------- Lessons */
 function hasMine() { return mine().length + covered().length + duties().length > 0; }
@@ -361,7 +441,7 @@ function lesson() {
   var l = byKey(S.le); if (!l) return '';
   var p = per(l.p), on = l.p === cur(), box = function (t, b) { return h + sec('<p class="nt">' + t + '</p>' + (b ? '<div class="ch">' + b + '</div>' : '')); };
   var r = started(l.p) || RS[S.le] && RS[S.le].early ? rosterOf(l) : null, mark = canMark();
-  var h = '<div class="hd"><h2>' + esc(title(l)) + '</h2><p>' + (on ? 'Now, until ' + p.to : (l.p === reg() ? '' : pn(l.p) + ', ') + p.from + ' to ' + p.to) + '.' + (l.sub === A.me.email ? ' You are covering for ' + esc(nm(l.of)) + '.' : '') + (mark ? ' Tap anyone who is not here.' : '') + '</p></div>';
+  var h = '<div class="hd"><h2>' + esc(title(l)) + '</h2><p>' + (on ? 'Now, until ' + p.to : (l.p === reg() ? '' : pn(l.p) + ', ') + p.from + ' to ' + p.to) + '.' + (mark ? ' Tap anyone who is not here.' : '') + '</p></div>' + (l.sub === A.me.email ? '<section class="now cov sm">' + coverNote(l) + '</section>' : '');
   if (!r) return box('The class list opens when the lesson starts.', '<button type="button" data-early="1">Open it now</button>');
   if (r.load) return h + sec(skel(6));
   if (r.err) return box(esc(r.err), '<button type="button" data-again="ros">Try again</button>');
@@ -423,12 +503,12 @@ function week() {
 
 /* ---------------------------------------------------------------- To do */
 function todoTab() {
-  var a = tasks(), h = '';
+  var a = tasks(), h = askPart(); if (h && a.length) h += h2('Other things', a.length);
   if (a.length) h += sec(a.map(function (x) { var k = 't:' + x.k; return grp(tx(esc(x.t), esc(x.s)).replace(/<\/span>$/, x.late ? '<span class="stt">' + esc(x.late) + '</span></span>' : '</span>') + (/^(go|link|pop):/.test(x.act) ? '<button type="button" class="ab" data-' + { go: 'le', link: 'link', pop: 'pop' }[x.act.split(':')[0]] + '="' + esc(x.act.slice(x.act.indexOf(':') + 1)) + '">' + x.b + '</button>' : opb(k, x.b, x.act)), k); }).join(''));
-  if (!W || !FW && !err.F) h += sec(skel(3)); else if (!a.length) h += note(S.done.length ? 'Everything for today is done.' : 'Nothing is due today.');
+  if (!W || !FW && !err.F) h += sec(skel(3)); else if (!a.length && !h) h += note(S.done.length ? 'Everything for today is done.' : 'Nothing is due today.');
   if (err.W) h += '<p class="m">Monitoring and Evaluation did not open. ' + esc(err.W) + '</p>';
   if (S.done.length) h += h2('Done today') + sec(S.done.slice().reverse().map(function (d) { return grp(tx(esc(d.t), esc(d.s)) + (d.undo ? '<button type="button" class="ab" data-undo="' + esc(d.undo) + '">Undo</button>' : '<span class="st k">Done</span>')); }).join(''));
-  return h + supervision();
+  return h + coverPart() + supervision();
 }
 function supervision() {
   if (view !== 'principal' || A.noSchool || !W || !W.sup) return '';
@@ -458,7 +538,7 @@ function homeRow(h) { return grp(tm(+h.fromPeriod) + '<button type="button" clas
 /* ---------------------------------------------------------------- drawing */
 function sub_() {
   if (S.tab === 'lessons') return S.ls === 'week' && TT ? dt(TT.days[0]).getDate() + (dt(TT.days[0]).getMonth() === dt(TT.days[4]).getMonth() ? '' : ' ' + MON[dt(TT.days[0]).getMonth()]) + ' to ' + dt(TT.days[4]).getDate() + ' ' + MON[dt(TT.days[4]).getMonth()] : longDay(A.date);
-  if (S.tab === 'todo') { if (!W || !FW && !err.F) return longDay(A.date); var n = tasks().length; return n ? n + ' to do today' : 'Nothing left for today'; }
+  if (S.tab === 'todo') { if (!W || !FW && !err.F) return longDay(A.date); var n = tasks().length + (AB ? AB.ask.length : 0); return n ? n + ' to do today' : 'Nothing left for today'; }
   return view === 'principal' ? 'Whole school' : view === 'lead' ? 'Grade ' + A.me.grades.join(' and ') : A.me.classes.length ? 'My class, ' + esc(A.me.classes.map(cname).join(', ')) : longDay(A.date);
 }
 function page() {
@@ -568,6 +648,7 @@ var FORM = {
       ['form', 'duty', 'Log a duty', 'One that is not on your timetable', 'eye', 'green', ok && W.canLog && !A.noSchool],
       ['form', 'mtg', 'Log a meeting', 'Department or grade', 'people', 'sky', ok && W.week],
       ['form', 'week', 'Weekly report', ok && W.week ? 'Due ' + shortDay(W.week.report.due) + ' at ' + W.week.report.due.slice(11) : '', 'file', 'purple', ok && W.week],
+      ['form', 'absence', 'Report my absence', 'So that your lessons can be covered', 'away', 'amber', AB],
       ['form', 'leave', 'Grant official leave', 'School events and approved leave', 'cal', 'amber', A.me.admin]
     ].filter(function (x) { return x[6]; }), links = [['me/observations', 'Observations and reviews'], ['me/reflection', 'Write a reflection'], ['shine/myshine', 'My Shine']];
     show({ t: 'Quick actions', b: q.map(function (x) { return '<button type="button" class="qr" data-' + x[0] + '="' + esc(x[1]) + '"><span class="ic c-' + x[5] + '">' + IC[x[4]] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>'; }).join('') + '<div class="lab">Open in the app</div><div class="ch">' + links.map(function (x) { return '<button type="button" data-link="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' });
@@ -576,6 +657,33 @@ var FORM = {
   calls: function () {
     var a = FW.cases.filter(function (c) { return c.canAct; }).sort(function (x, y) { return (y.mine && y.need === 'call' ? 1 : 0) - (x.mine && x.need === 'call' ? 1 : 0) || y.days - x.days; });
     show({ t: 'Log a parent call', s: 'Choose the student', b: a.map(function (c) { return '<button type="button" class="pic" data-form="call:' + esc(c.id) + '"><strong>' + esc(c.name) + ', ' + esc(cname(c.c)) + '</strong><span class="m">Absent ' + pl(c.days, 'day', 'days') + (c.mine && c.need === 'call' ? '. <b class="late">Call today</b>' : '') + '</span></button>'; }).join('') });
+  },
+  absence: function () {
+    var A0 = !A.noSchool && !(A.lessons.some(mineToo) && A.lessons.filter(mineToo).every(function (l) { return ended(l.p); })), nx = A.tomorrow && A.tomorrow.date, has = function (d) { return AB.mine.some(function (r) { return r.date === d && r.status !== 'Declined'; }); };
+    var l = []; if (A0 && !has(A.date)) l.push([A.date, 'Today, ' + shortDay(A.date).slice(4)]); if (nx && !has(nx)) l.push([nx, daysTo(nx) === 1 ? 'Tomorrow, ' + shortDay(nx).slice(4) : shortDay(nx)]); l.push(['more', 'Other days']);
+    F.day = l[0][0]; F.type = '';
+    var draw = function () {
+      var o = { n: val('nt'), a: val('d1'), b: val('d2') }, one = F.day !== 'more', ls = one ? (F.day === A.date ? A.lessons : A.tomorrow.lessons).filter(mineToo) : [];
+      F.ls = ls;
+      show({ t: 'Report my absence', s: 'For substitution only. Send your official leave request as usual.', b: fld('Why?', opts('type', AB.types)) + fld('Which day?', opts('day', l)) + (one ? '' : '<div class="r2">' + fld('First day', '<input type="date" id="d1" min="' + A.date + '" value="' + o.a + '">') + fld('Last day', '<input type="date" id="d2" min="' + A.date + '" value="' + o.b + '">') + '</div>') + fld('Reason', area('nt', 'Write the reason', o.n)) + (ls.length ? fld('Work for your lessons <i>(you can add it later)</i>', ls.map(function (x, i) { return '<details class="wkd"><summary>' + tm(x.p) + '<strong>' + esc(title(x)) + '</strong><em>Add work</em></summary>' + area('w' + i, 'What should the class do?') + '</details>'; }).join('')) : one ? '' : '<p class="hint">You can add work for each day after you send this.</p>') + '<p class="hint">This goes to ' + esc(AB.hod) + ' and the substitution team. Only they and the Principal can see the reason.</p>',
+        btn: 'Send', ok: function () {
+          if (!F.type) return perr('Choose why you will be absent.'); if (!one && !val('d1')) return perr('Choose the first day.'); if (val('nt').length < 3) return perr('Write the reason.');
+          var w = {}; F.ls.forEach(function (x, i) { var v = val('w' + i); if (v) w[wkey(x)] = v; });
+          save('sendAbsence', [{ type: F.type, reason: val('nt'), from: one ? F.day : val('d1'), to: one ? '' : val('d2'), work: w }], function (v) { shut(); toast('Sent to ' + v.hod + ' and the substitution team' + (v.mailFailed ? '. The email did not go out, so please tell them' : ''), v.mailFailed); S.tab === 'home' || go('home', 1); loadB(); });
+        } });
+      P.on = function (k) { if (k === 'day') draw(); };
+    };
+    draw();
+  },
+  absedit: function (id) { var r = reqOf(id); F.type = r.type; show({ t: 'Change my absence', s: longDay(r.date) + '. To change the day, cancel it and send a new one.', b: fld('Why?', opts('type', AB.types)) + fld('Reason', area('nt', 'Write the reason', r.reason)), btn: 'Save', ok: function () { if (val('nt').length < 3) return perr('Write the reason.'); save('changeAbsence', [{ id: id, type: F.type, reason: val('nt') }], function () { shut(); toast('Changed'); loadB(); }); } }); },
+  abscancel: function (id) { var r = reqOf(id); show({ t: 'Cancel my absence?', s: longDay(r.date), b: '<p>' + (r.status === 'Accepted' ? 'Your lessons come back to you, and the substitutes for that day are taken away. ' : '') + esc(r.hod).replace(/^the/, 'The') + ' and the substitution team are told.</p>', btn: 'Yes, cancel it', ok: function () { save('cancelAbsence', [{ id: id }], function () { shut(); toast('Cancelled'); loadB(); loadA(); }); } }); },
+  abswork: function (id, i) { var r = reqOf(id), l = r.lessons[+i]; show({ t: title(l), s: longDay(r.date) + ' at ' + per(l.p).from, b: fld('Work for this lesson', area('nt', 'What should the class do?', l.work)) + '<p class="hint">The substitute sees this in Teacher Connect.</p>', btn: 'Save', ok: function () { var w = {}; r.lessons.forEach(function (x, n) { var v = n === +i ? val('nt') : x.work; if (v) w[x.k] = v; }); save('saveAbsenceWork', [{ id: id, work: w }], function () { l.work = val('nt'); var b = from_; from_ = null; if (b) { P = null; seq++; openPop(b); } else shut(); toast('Saved'); loadB(); }); } }); },
+  decline: function (id) { var r = reqOf(id); show({ t: 'Decline, ' + r.name, s: longDay(r.date), b: fld('Why? The teacher sees this.', area('nt', 'Write a short reason')) + (r.status === 'Accepted' ? '<p class="hint">The substitutes for that day are taken away.</p>' : ''), btn: 'Decline', ok: function () { if (!val('nt')) return perr('Write why, so that the teacher knows.'); save('answerAbsence', [{ id: id, accept: false, note: val('nt') }], function () { S.op = ''; shut(); toast('Declined. ' + first(r.name) + ' is told'); loadB(); loadA(); }); } }); },
+  /** Substitutes for one absent teacher's day: the lessons, the register and premises supervision. */
+  cover: function (date, email) {
+    wait('Choose substitutes', 'getCover', [{ date: date, email: email }], function (r) {
+      F.cv = r; r.lessons.forEach(function (l) { l.subName = nice(l.subName); }); r.rows = r.lessons.map(function (l) { return { p: l.p, t: title(l), sub: l.subName, c: l.c, s: l.s }; }).concat(r.duties.map(function (d) { return { p: d.p, t: 'Premises supervision', sub: nice(d.sub), d: 1 }; })).sort(function (a, b) { return a.p - b.p; }); drawCover();
+    });
   },
   find: function () { S.q = ''; show({ t: 'Find', b: '<input type="search" id="q" autocomplete="off" placeholder="Student, teacher or class" aria-label="Student, teacher or class"><div id="found"></div>' }); $('q').focus(); },
   home: function () { studentForm('Send a student home', function () { F.period = String(cur() === null || cur() === reg() ? (A.periods.filter(function (p) { return !p.reg && !ended(p.p); })[0] || { p: '' }).p : cur()); return fld('From', opts('period', slots().filter(function (p) { return !p.reg; }).map(function (p) { return [String(p.p), 'P' + p.p + ', ' + p.from]; }))) + fld('Reason', opts('why', ['Illness', 'Parent request', 'Family emergency', 'Other'])) + fld('', area('nt', 'Note (optional)')) + '<p class="hint">The rest of the day is marked Excused. No email goes to the parent until you press Email parent.</p>'; }, 'Send home', function (st) {
@@ -641,6 +749,20 @@ var FORM = {
     show({ t: c.name + ' marks', b: fld('Marks are out of', '<input type="number" id="oo" min="1" inputmode="numeric" aria-label="Marks are out of">') + l.map(function (t) { return '<div class="str"><span><strong style="font-weight:600">' + esc(t.name) + '</strong><br><i class="m" style="font-style:normal">' + esc(t.c + ' ' + t.s) + '</i></span><input type="number" class="mk_" data-rec="' + esc(t.id) + '" min="0" step="any" inputmode="decimal" aria-label="Mark for ' + esc(t.name) + '"></div>'; }).join('') + '<p class="hint" style="margin-top:10px">Leave a box empty if the student did not sit it.</p>', btn: 'Save marks', ok: function () { var o = +val('oo'), e = [].map.call(document.querySelectorAll('.mk_'), function (x) { return { recId: x.dataset.rec, raw: x.value.trim() }; }).filter(function (x) { return x.raw !== ''; }); if (!(o > 0)) return perr('Write what the marks are out of.'); if (!e.length) return perr('Enter at least one mark.'); if (e.some(function (x) { return +x.raw < 0 || +x.raw > o; })) return perr('Every mark must be from 0 to ' + o + '.'); save('saveMarks', [W.targetTerm, no, o, e], function (r) { if (e.length === l.length) finish(pl(r.saved, 'mark', 'marks') + ' saved'); else { close_(); toast(pl(r.saved, 'mark', 'marks') + ' saved'); } loadW(); }); } });
   }
 };
+function mineToo(l) { return l.t.indexOf(A.me.email) >= 0; }
+/** Names that became busy in the same sitting are left out. */
+function drawCover() {
+  var r = F.cv, n = r.rows.filter(function (x) { return x.sub; }).length, y = document.querySelector('.bd'); y = y ? y.scrollTop : 0;
+  show({ t: nice(r.name) + ', ' + (r.date === A.date ? 'today' : shortDay(r.date)), s: r.rows.length ? n + ' of ' + r.rows.length + ' covered' : '', b: r.rows.map(function (x, i) {
+    var f = (r.free[x.p] || []).filter(function (z) { return !r.rows.some(function (q) { return q !== x && q.p === x.p && q.e === z.e; }); }), all = F.op === i, open = !x.sub || F.ch === i;
+    return '<div class="cvr">' + tm(x.p) + '<div><strong>' + esc(x.t) + '</strong>' + (x.sub ? '<div class="cs"><span>' + esc(x.sub) + '</span><button type="button" data-cc="' + i + '">' + (F.ch === i ? 'Keep' : 'Change') + '</button></div>' : '<span class="stt">No teacher</span>') + (open ? f.length ? '<div class="ch">' + f.slice(0, all ? 40 : 3).map(function (z) { return '<button type="button" class="pk" data-cv="' + i + ':' + z.e + '"><b>' + esc(nice(z.n)) + '</b><small>' + (z.d ? 'Same department, ' : '') + pl(z.l, 'lesson', 'lessons') + '</small></button>'; }).join('') + (f.length > 3 ? '<button type="button" class="lk" data-co="' + i + '">' + (all ? 'Fewer' : f.length - 3 + ' more') + '</button>' : '') + (x.sub ? '<button type="button" class="lk" data-cv="' + i + ':">Nobody</button>' : '') + '</div>' : '<p class="m">Nobody is free in this period.</p>' : '') + '</div></div>';
+  }).join('') || none('No lessons or supervision on that day.') });
+  y = y && document.querySelector('.bd') ? (document.querySelector('.bd').scrollTop = y) : 0;
+}
+function coverPick(el, v) {
+  var i = +v.split(':')[0], e = v.slice(v.indexOf(':') + 1), r = F.cv, x = r.rows[i], z = (r.free[x.p] || []).filter(function (q) { return q.e === e; })[0];
+  quick(el, x.d ? 'assignDuty' : 'assign', [x.d ? { date: r.date, period: x.p, absent: r.email, substitute: e } : { date: r.date, period: String(x.p), classId: x.c, subject: x.s, absent: r.email, substitute: e }], function () { if (F.cv !== r) return; x.sub = z ? nice(z.n) : ''; x.e = e; F.ch = F.op = null; drawCover(); toast(z ? nice(z.n) + ' takes ' + x.t : 'Taken away'); loadA(); loadB(); if (x.d) loadW(); });
+}
 function withWho(c, p, s) { var l = at(c, p).filter(function (x) { return p === reg() || x.s === s; })[0]; return l ? ' with ' + (l.sub ? nm(l.sub) : l.gap ? 'no teacher yet' : l.t.map(nm).join(', ')) : ''; }
 
 /** A form that starts with choosing a student. */
@@ -686,6 +808,10 @@ document.addEventListener('click', function (e) {
   if ((x = g('rf'))) { var ids = x.dataset.rf.split(','); return quick(x, 'remindFollow', [ids], function () { FW.cases.forEach(function (c) { if (ids.indexOf(c.id) >= 0) c.reminded = A.date; }); render(); toast('Reminded. They see it in Teacher Connect'); }); }
   if ((x = g('rm'))) { var key = x.dataset.rm; return quick(x, 'remind', [[{ key: key, to: x.dataset.to.split(',') }]], function () { A.reminders.push([key, 1, 0]); render(); toast('Reminded. They see it in Teacher Connect'); }); }
   if ((x = g('as'))) { var l = byKey(x.dataset.as), sub = x.dataset.sub; return quick(x, 'assign', [{ date: A.date, period: String(l.p), classId: l.c, subject: l.s, absent: l.of, substitute: sub }], function () { l.sub = sub; delete l.gap; S.chg = ''; render(); toast(nm(sub) + ' takes ' + title(l)); loadA(); }); }
+  if ((x = g('ans'))) return answer(x, x.dataset.ans, x.dataset.then);
+  if ((x = g('cv'))) return coverPick(x, x.dataset.cv);
+  if ((x = g('cc'))) { F.ch = F.ch === +x.dataset.cc ? null : +x.dataset.cc; return drawCover(); }
+  if ((x = g('co'))) { F.op = F.op === +x.dataset.co ? null : +x.dataset.co; return drawCover(); }
   if ((x = g('chg'))) { S.chg = x.dataset.chg; return render(); }
   if ((x = g('op'))) { var was = S.op === x.dataset.op; S.op = ''; P = null; seq++; if ($('box')) $('box').remove(); if (was) return render(); S.op = x.dataset.op; render(); return form(x.dataset.act); }
   if ((x = g('form'))) { if (!A) return; if (S.pop && S.pop !== 'form') from_ = S.pop; if (S.op) { S.op = ''; render(); } return form(x.dataset.form); }
@@ -712,16 +838,16 @@ document.addEventListener('keydown', function (e) {
 
 
 /* ---------------------------------------------------------------- start, and stay up to date */
-function start() { loadA(); loadF(); loadW(); loadE(); if (S.ls === 'week') loadT(); }
+function start() { loadA(); loadF(); loadW(); loadE(); loadB(); if (S.ls === 'week') loadT(); }
 var on_ = false;
 function clean() {
-  on_ = false; A = W = FW = EV = TT = P = from_ = null; err = {}; busy = false; RS = {}; F = {}; seq++; gen++;
+  on_ = false; A = W = FW = EV = TT = AB = P = from_ = null; err = {}; busy = false; RS = {}; F = {}; seq++; gen++;
   S = { tab: 'home', p: null, moved: 0, le: '', ls: '', op: '', pop: null, f: '', sf: '', cell: null, al: {}, done: [], chg: '' };
   if (el) el.innerHTML = ''; $('pop').innerHTML = '';
 }
 var last = Date.now();
 function idle() { return on_ && el && !el.hidden && !document.hidden && !P && !busy && !S.op && !Object.keys(RS).some(function (k) { return RS[k].busy; }); }
-function fresh(ms) { if (!idle() || Date.now() - last < ms) return; last = Date.now(); loadA(); setTimeout(loadF, 900 + Math.random() * 2000); setTimeout(loadW, 2500 + Math.random() * 3000); setTimeout(loadE, 5000); }
+function fresh(ms) { if (!idle() || Date.now() - last < ms) return; last = Date.now(); loadA(); setTimeout(loadF, 900 + Math.random() * 2000); setTimeout(loadW, 2500 + Math.random() * 3000); setTimeout(loadE, 5000); setTimeout(loadB, 1500 + Math.random() * 2000); }
 setInterval(function () { if (A && idle()) { if (!S.moved) S.p = showP(); render(); } fresh(6e5 + Math.random() * 12e4); }, 60000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(12e4); });
 

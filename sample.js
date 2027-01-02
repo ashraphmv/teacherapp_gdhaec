@@ -75,6 +75,15 @@ window.TC_SAMPLE = (function () {
     principal: { ok: true, url: "", admin: true, leader: false, paused: "", roles: ["Principal"], reports: [], marks: [], plans: [], duties: [], canLog: 1, dutyOptions: dutyOptions,
       school: { reports: [{ id: "W1", name: "Omar Saleem", week: "2027-01-10", at: DAY, support: "Two parents do not answer the phone" }, { id: "W2", name: "Lina Hassan", week: "2027-01-10", at: DAY, support: "" }] } }
   };
+  // absences for substitution: teachers 7A Period 3 and 9E Period 3 are away, one more asked for today, one for tomorrow
+  var dept = function (e) { var k = SUB.filter(function (x) { return pool[x].indexOf(e) >= 0; })[0]; return k || "Science"; };
+  var key = function (l) { return l.p + "|" + l.c.toLowerCase() + "|" + l.s.toLowerCase(); };
+  function absence(id, e, d, type, reason, status, sent, by, hod) { return { id: id, date: DAYS[d], d: d, email: e, name: names[e], dept: dept(e), type: type, reason: reason, status: status, hod: hod || names[mail("lina")], sent: sent, by: by || "", at: by ? DAY + " 06:24" : "", note: "", work: {} }; }
+  var ask1 = all.filter(function (e) { return away.indexOf(e) < 0 && !/maya|lina|t5$|t9$|t13|t17/.test(e) && lessons.filter(function (l) { return l.p > 3 && l.t[0] === e; }).length > 2; });
+  var absences = [absence("AB1", away[0], 0, "Sick leave", "Fever since last night", "Accepted", DAY + " 06:12", "Lina Hassan"), absence("AB2", ask1[0], 0, "Family responsibility", "My daughter is in the health centre", "Waiting", DAY + " 06:31", "", names[mail("t25")]), absence("AB3", ask1[1], 1, "Sick leave", "Doctor's appointment in the morning", "Waiting", DAY + " 08:50", "")];
+  function absLessons(a) { return (a.d ? day(a.d) : lessons).filter(function (l) { return l.t[0] === a.email; }).map(function (l) { return { k: key(l), p: l.p, c: l.c, s: l.s, sub: l.sub ? names[l.sub] : "", work: a.work[key(l)] || "" }; }); }
+  function accept(a, by) { a.status = "Accepted"; a.by = by; a.at = DAY + " 09:24"; if (!a.d) { away.push(a.email); lessons.forEach(function (l) { if (l.t[0] === a.email) { l.of = a.email; l.gap = 1; } if (l.sub === a.email) { delete l.sub; l.gap = 1; } }); } }
+  function back(a) { if (!a.d) { away = away.filter(function (e) { return e !== a.email; }); lessons.forEach(function (l) { if (l.of === a.email) { delete l.of; delete l.gap; delete l.sub; } }); } }
   var undo = {}, seq = 1;
   function api(role) {
     var who = mail(me[role][0]), wide = role === "principal", grades = role === "lead" ? ["9"] : [], mine = role === "teacher" ? ["7D"] : [];
@@ -115,6 +124,23 @@ window.TC_SAMPLE = (function () {
       remindFollow: function (ids) { cases.forEach(function (c) { if (ids.indexOf(c.id) >= 0) c.reminded = DAY; }); return { success: true, count: ids.length }; },
       remind: function (l) { l.forEach(function (x) { reminders.push([x.key, 1, 0]); }); return ok; },
       caseReport: function () { return { success: false, error: "The PDF is not made with sample data." }; },
+      getAbsence: function () {
+        var row = function (a) { var x = copy(a); delete x.d; x.lessons = absLessons(a); x.late = a.status === "Waiting" && !a.d ? 1 : 0; x.can = wide || (a.hod === me[role][1] && a.status === "Waiting") ? 1 : 0; return x; }, open = absences.filter(function (a) { return a.status !== "Cancelled"; });
+        return { types: ["Sick leave", "Family responsibility"], cutoff: "07:30", team: wide ? 1 : 0, principal: wide ? 1 : 0, hod: role === "teacher" ? "Lina Hassan" : "the Principal",
+          mine: open.filter(function (a) { return a.email === who; }).map(row), ask: open.filter(function (a) { return a.status === "Waiting" && a.hod === (wide ? "the Principal" : me[role][1]); }).map(row), cover: wide ? open.map(row) : [],
+          away: away.map(function (e) { return { email: e, name: names[e], dept: dept(e) }; }), work: lessons.filter(function (l) { return l.sub === who; }).map(function (l) { return { p: l.p, c: l.c, "for": names[l.of], work: "Page 24, questions 1 to 6" }; }) };
+      },
+      sendAbsence: function (p) { var a = DAYS.filter(function (d) { return d >= p.from && d <= (p.to || p.from) && d >= DAY; }); if (!a.length) throw new Error("There is no school on that day."); a.forEach(function (d) { var x = absence("M" + seq++, who, DAYS.indexOf(d), p.type, p.reason, "Waiting", DAY + " 09:24", "", role === "teacher" ? "" : "the Principal"); x.work = p.work || {}; absences.push(x); }); return { success: true, days: a, hod: role === "teacher" ? "Lina Hassan" : "the Principal" }; },
+      changeAbsence: function (p) { absences.forEach(function (a) { if (a.id === p.id) { a.type = p.type; a.reason = p.reason; } }); return ok; },
+      saveAbsenceWork: function (p) { absences.forEach(function (a) { if (a.id === p.id) a.work = p.work; }); return ok; },
+      cancelAbsence: function (p) { absences.forEach(function (a) { if (a.id === p.id) { if (a.status === "Accepted") back(a); a.status = "Cancelled"; } }); return ok; },
+      answerAbsence: function (p) { absences.forEach(function (a) { if (a.id === p.id) { if (p.accept) accept(a, me[role][1]); else { if (a.status === "Accepted") back(a); a.status = "Declined"; a.by = me[role][1]; a.at = DAY + " 09:24"; a.note = p.note; } } }); return { success: true, freed: 0 }; },
+      getCover: function (p) {
+        var d = DAYS.indexOf(p.date), ls = (d ? day(d) : lessons), t = ls.filter(function (l) { return l.t[0] === p.email; }), du = d ? [] : sup.filter(function (x) { return x.email === p.email; }), free = {};
+        t.concat(du).forEach(function (x) { free[x.p] = all.filter(function (e) { return e !== p.email && away.indexOf(e) < 0 && !ls.some(function (l) { return l.p === x.p && (l.t[0] === e || l.sub === e); }); }).map(function (e) { return { e: e, n: names[e], d: dept(e) === dept(p.email) ? 1 : 0, l: ls.filter(function (l) { return l.p && (l.t[0] === e || l.sub === e); }).length }; }).sort(function (a, b) { return b.d - a.d || a.l - b.l; }); });
+        return { date: p.date, email: p.email, name: names[p.email], lessons: t.map(function (l) { return { p: l.p, c: l.c, s: l.s, sub: l.sub || "", subName: l.sub ? names[l.sub] : "" }; }), duties: du.map(function (x) { return { p: x.p, name: "Premises supervision", sub: "" }; }), free: free };
+      },
+      assignDuty: function () { return ok; },
       assign: function (p) { lessons.forEach(function (l) { if (l.p === +p.period && l.c === p.classId && l.of === p.absent) { if (p.substitute) { l.sub = p.substitute; delete l.gap; } else { delete l.sub; l.gap = 1; } } }); return ok; },
       getReport: function (k, id) { return { label: "Lesson observation", class_id: "9D", subject: "Biology", date: "2027-01-14", by: "Lina Hassan", score_pct: 92, band: "Very Good", strengths: "Clear start, and every student took part.", action_points: "Leave five minutes for questions at the end." }; },
       acknowledge: function (k, id) { work.teacher.reports = []; return ok; },

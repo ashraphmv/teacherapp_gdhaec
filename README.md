@@ -4,11 +4,15 @@ The app is a small website (the "launcher") that teachers install on their phone
 It signs them in with their school Google account and opens your Apps Script modules.
 Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 
-## Version 2.0
+## Version 2.2
 
-- **Apps** screen: Student Attendance, Monitoring & Evaluation and Shine.
-- **+ button**: quick actions, set in `quickActions` in `config.js`.
-- **Website** opens teacherconnect.gdhaec.edu.mv. Item Analysis and Report Cards are used from there, on a computer.
+- Five screens: **Home**, **Lessons**, **To do**, **Students** and **Apps**, with a round **+** button for quick actions.
+- **The first four need the phone link.** Paste its web app address in `apiUrl` in `config.js`. While it is empty, staff see the Apps screen and its + button only.
+- **How the phone link is protected:** it is a second deployment of the Today script, with access "Anyone". Each person signs in with their school Google account, which is checked with Google on the server. Every request is then done as that person, with the same rules as in the apps. Nothing about students is kept in this repository or saved on the phone.
+- **If a phone is lost:** run `signOutAllPhones` in the Today script. Everyone signs in once more.
+- **To look at the screens with invented names:** add `?demo=teacher`, `?demo=lead` or `?demo=principal` to the address. Nothing is saved.
+- **Apps** screen: Student Attendance, Monitoring & Evaluation, Shine and **Website** (teacherconnect.gdhaec.edu.mv). Item Analysis and Report Cards are used from the website, on a computer.
+- While `apiUrl` is empty, the + button opens the links set in `quickActions` in `config.js`.
 - The app is hosted on GitHub Pages from the `main` branch. This repository is public, so never put student data, staff lists or passwords in it.
 
 **To release a new version**, change the number in three places: the top of `app.js`, the top of `sw.js`, and the three `?v=` links in `index.html`. A change to `config.js` alone doesn't need a new number.
@@ -23,6 +27,8 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 |---|---|---|
 | `config.js` | Module links, Google Client ID, quick actions | **Yes, this is the settings file** |
 | `index.html`, `app.css`, `app.js` | The app itself | No |
+| `school.js` | The Home, Lessons, To do and Students screens | No |
+| `sample.js` | The invented sample data for the preview | No |
 | `manifest.webmanifest` | App name, icon, colours, long-press shortcuts | Only to rename the app |
 | `sw.js` | Makes it installable and quick to open | Only the version number |
 | `.htaccess` | Forces HTTPS, sets file types | No |

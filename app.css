@@ -134,6 +134,7 @@ svg{width:22px;height:22px;flex:none}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(88px + var(--sb));z-index:30;width:fit-content;max-width:calc(100% - 32px);margin:0 auto;padding:12px 18px;border-radius:14px;background:var(--ink);color:#fff;font-size:var(--t-sub);text-align:center}
 
 /* ---------- Home, Lessons, To do and Students ---------- */
+.school .tl h1,.greet,.who h1,.sh-top h2,.now h2,.hd h2,.ph h2,#pop h2{font-family:var(--body)}
 .school,#pop,#sheet,#v-apps,#v-profile{font-size:var(--t-body)}
 .school{overflow:hidden;line-height:1.35}
 .school button,#pop button{border:0;background:none;padding:0}
@@ -141,7 +142,7 @@ svg{width:22px;height:22px;flex:none}
 .sc{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .in{max-width:872px;margin:0 auto;padding:14px 16px 92px;display:flex;flex-direction:column;gap:12px}
 .in>*{flex:none;min-width:0}
-.school h2{margin:0;font:700 var(--t-head)/1.3 var(--display)}
+.school h2{margin:0;font:700 var(--t-head)/1.3 var(--body)}
 .m{color:var(--muted);font-size:var(--t-sub)}
 
 .school .head{flex:none;padding-bottom:18px}
@@ -179,7 +180,7 @@ svg{width:22px;height:22px;flex:none}
 .school .isc{display:block;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(11,63,102,.12)}
 .isc .k{display:flex;justify-content:space-between;gap:10px;font-size:var(--t-sub);color:var(--muted)}
 .isc .v{display:flex;align-items:center;gap:14px}
-.isc .v>b{font:700 var(--t-num)/1.2 var(--display)}
+.isc .v>b{font:700 var(--t-num)/1.2 var(--body)}
 .isc u{height:10px;border-radius:5px;background:var(--line)}
 .cds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .school .cd{display:flex;flex-direction:column;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(11,63,102,.12)}
@@ -253,13 +254,15 @@ button.tx{min-height:44px}
 .hd h2{font-size:var(--t-head)}
 .hd p{margin-top:2px;font-size:var(--t-sub);color:var(--muted)}
 .ros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.school .ros button{min-height:44px;padding:5px 11px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,63,102,.12);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:var(--t-body);font-weight:500;line-height:1.25;touch-action:manipulation}
+.school .ros button{min-height:44px;padding:5px 11px 5px 14px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,63,102,.12);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:var(--t-body);font-weight:500;line-height:1.25;touch-action:manipulation}
 .ros span{min-width:0;overflow-wrap:anywhere}
 .ros i{display:block;font-style:normal;font-size:var(--t-small);font-weight:400}
 .ros small{font-size:var(--t-small);font-weight:700}
-.school .ros .A{background:#FCE8E6;color:#9A2A1A}
-.school .ros .L{background:#FBEBC4;color:#6B4700}
-.school .ros .E{background:#EBE7FA;color:#4A3A94}
+/* The colours of the Attendance app: green present, red absent, amber late, violet excused */
+.school .ros .P{background:#D5F6E6;color:#0B3D28;box-shadow:inset 4px 0 #3DDC97}
+.school .ros .A{background:#FFDCDC;color:#8A1C1C;box-shadow:inset 4px 0 #FF6B6B}
+.school .ros .L{background:#FFECD0;color:#6B4300;box-shadow:inset 4px 0 #FFB454}
+.school .ros .E{background:#E2E1FB;color:#3A3896;box-shadow:inset 4px 0 #6C6BF5}
 .ft{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px max(16px,calc((100% - 840px)/2)) 9px;border-top:1px solid var(--line);background:var(--bg)}
 .ft .bad{flex:1 0 100%;margin:0}
 .ft span{flex:1;padding-right:54px;min-width:0;font-weight:600}
@@ -413,7 +416,7 @@ button.tx{min-height:44px}
 .demo~.view .head{padding-top:12px}
 @media (min-width:720px){.cds{grid-template-columns:repeat(4,minmax(0,1fr))}.ros{grid-template-columns:repeat(3,minmax(0,1fr))}.wl{grid-template-columns:repeat(6,minmax(0,1fr))}.tt5{grid-template-columns:repeat(9,minmax(0,1fr))}#pop .sheet.full{height:80vh}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
-.bd h2{margin:0 0 4px;font:700 var(--t-head)/1.3 var(--display)}
+.bd h2{margin:0 0 4px;font:700 var(--t-head)/1.3 var(--body)}
 .bd h2 .q{margin-left:8px;font:500 var(--t-body) var(--body);letter-spacing:0;color:var(--muted)}
 body:not(.full) #v-apps .body{padding-bottom:100px}
 @media (max-width:350px){.school .wm{font-size:16px}.hbar{gap:7px}.demo{padding-left:8px;font-size:12px}.demo a{padding:0 5px}.trk button:first-child{font-size:11px}}

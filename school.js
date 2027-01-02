@@ -96,7 +96,10 @@ function classes() { return A.classes.filter(function (c) { return inView(c.id);
 function missing() { return A.noSchool || !started(reg()) ? [] : classes().filter(function (c) { return c.need && !c.reg; }); }
 function classTeacher(c) { var out = []; A.lessons.forEach(function (x) { if (x.p === reg() && cls(x.c).indexOf(c) >= 0) (x.sub ? [x.sub] : x.t).forEach(function (e) { if (out.indexOf(e) < 0) out.push(e); }); }); return out; }
 function absent() { return A.students.filter(function (s) { return s.s === 'Absent' && inView(s.c); }); }
-function home() { return A.home.filter(function (h) { return inView(h.classId.trim()); }); }
+function home() { return A.home.filter(function (h) { return h.mine || inView(h.classId.trim()); }); }
+/** When this person can no longer email the parent: 15 minutes after the entry, for the teacher who made it and the grade's Leading Teachers. 0 = not theirs, or over. */
+function mailEnd(h) { var t = at0 + (h.mailLeft || 0) * 60000; return h.mailLeft && !h.emailed && Date.now() < t ? t : 0; }
+function homeCard(h) { var n = h.filter(mailEnd).length; return !h.length ? ['Nobody', 0] : n ? [(n === 1 ? '1 parent' : n + ' parents') + ' not emailed', 1] : h.every(function (x) { return x.emailed; }) ? [h.length === 1 ? 'Parent emailed' : 'Parents emailed', 0] : ['See the list', 0]; }
 function cover() { return A.lessons.filter(function (l) { return (l.sub || l.gap) && cls(l.c).some(inView); }); }
 function reminded(k) { return A.reminders.some(function (r) { return r[0] === k && r[1]; }); }
 function remindedMe(k) { return A.reminders.some(function (r) { return r[0] === k && r[2]; }); }
@@ -330,14 +333,14 @@ function schoolCard() {
 /** The white cards. Each one opens its list. */
 function cards() {
   var out = [], add = function (act, t, v, u, s, c) { out.push('<button type="button" class="cd" ' + act + '><span class="k">' + t + '</span><span class="v">' + v + (u ? ' <i>' + u + '</i>' : '') + '</span><span class="s ' + (c || '') + '">' + s + '</span></button>'); };
-  var T = view === 'teacher', x = inSchool(), cl = classes(), miss = missing(), open = started(reg()), h = home(), ni = h.filter(function (y) { return !y.emailed; }).length, big = longAbsent().filter(function (c) { return c.days >= lim(); }).length;
-  var sent = function () { add('data-pop="hm"', 'Sent home', h.length, '', !h.length ? 'Nobody' : ni ? (h.length === 1 ? 'Parent' : pl(ni, 'parent', 'parents')) + ' not emailed' : 'Parents emailed', ni ? 'r' : ''); };
+  var T = view === 'teacher', x = inSchool(), cl = classes(), miss = missing(), open = started(reg()), h = home(), hc = homeCard(h), big = longAbsent().filter(function (c) { return c.days >= lim(); }).length;
+  var sent = function () { add('data-pop="hm"', 'Sent home', h.length, '', hc[0], hc[1] ? 'r' : ''); };
   if (cl.length) {
     if (T) add('data-pop="in"', 'My class, ' + esc(cname(A.me.classes[0])) + (A.me.classes.length > 1 ? ' +' + (A.me.classes.length - 1) : ''), x.n ? x.i : '–', x.n ? 'of ' + x.n + ' in' : '', !x.n && !open ? 'Register at ' + per(reg()).from : miss.length ? 'Register not marked' : 'Register marked', open && miss.length ? 'r' : x.n ? 'g' : '');
     if (view === 'lead') add('data-pop="in"', 'Grade ' + A.me.grades.join(' and ') + ' in school', x.n ? x.p + '%' : '–', '', x.n ? x.i + ' of ' + x.n + ' students' : 'Register at ' + per(reg()).from);
     add('data-pop="abs"', 'Absent today', x.n ? absent().length : '–', '', big ? big + ' for ' + lim() + '+ days' : 'See the list', big ? 'r' : '');
-    if (view !== 'lead') sent();
-  }
+    if (view !== 'lead' || hc[1]) sent();
+  } else if (h.length) sent();
   if (T) {
     var m = mine(), d = m.filter(function (l) { return l.m; }).length, nx = m.filter(function (l) { return !started(l.p); }), y = m.filter(function (l) { return l.sub === A.me.email; });
     add('data-ls="mine"', 'My lessons', d, 'of ' + m.length + ' marked', nx.length ? nx.length + ' more after this' : 'No more today');
@@ -533,7 +536,7 @@ function studentsTab() {
   }
   return nav + h2('Absent ' + lim() + ' days or more', FW ? a.length : '') + (!FW ? sec(err.F ? '<p class="nt">' + esc(err.F) + '</p>' : skel(5)) : a.length ? sec(more('ab', a, 5, function (c) { return absRow(c, 'a:'); })) : note('Nobody today.')) + h2('Sent home', h.length) + (h.length ? sec(h.map(homeRow).join('')) : note('Nobody was sent home today.'));
 }
-function homeRow(h) { return grp(tm(+h.fromPeriod) + '<button type="button" class="tx" data-pop="home1:' + esc(h.studentId) + '"><strong>' + esc(h.studentName) + ', ' + esc(cname(h.classId)) + '</strong><span class="m">' + esc(h.reason) + '</span>' + (h.emailed ? '' : '<span class="stt">' + (h.hasEmail ? 'Parent not emailed' : 'No parent email on file') + '</span>') + '</button>' + (h.emailed ? '<span class="st k">Emailed</span>' : h.hasEmail ? '<button type="button" class="ab" data-mail="' + esc(h.studentId) + '">Email parent</button>' : '')); }
+function homeRow(h) { return grp(tm(+h.fromPeriod) + '<button type="button" class="tx" data-pop="home1:' + esc(h.studentId) + '"><strong>' + esc(h.studentName) + ', ' + esc(cname(h.classId)) + '</strong><span class="m">' + esc(h.reason) + '</span>' + (h.emailed ? '' : mailEnd(h) ? '<span class="stt">Parent not emailed</span>' : '<span class="m">' + (h.hasEmail ? 'No email sent' : 'No parent email on file') + '</span>') + '</button>' + (h.emailed ? '<span class="st k">Emailed</span>' : mailEnd(h) ? '<button type="button" class="ab" data-mail="' + esc(h.studentId) + '" data-till="' + mailEnd(h) + '">Email parent</button>' : '')); }
 
 /* ---------------------------------------------------------------- drawing */
 function sub_() {
@@ -636,7 +639,7 @@ var FORM = {
   },
   home1: function (id) {
     var h = A.home.filter(function (x) { return x.studentId === id; })[0]; if (!h) return shut();
-    show({ t: h.studentName, s: cname(h.classId) + ', sent home from ' + pn(h.fromPeriod), b: line('Reason', esc(h.reason + (h.note ? '. ' + h.note : ''))) + line('Recorded by', esc(h.recordedBy + ' at ' + h.time)) + line('Parent email', h.emailed ? 'Sent' : h.hasEmail ? 'Not sent' : 'No email address on file'), btn: h.hasEmail && !h.emailed ? 'Email parent' : '', extra: h.canUndo ? '<button type="button" class="sec2" data-uh="' + esc(id) + '">Undo sent home</button>' : '', ok: function () { save('emailParent', [id], function (x) { shut(); toast('Emailed ' + x.to); loadA(); }); } });
+    show({ t: h.studentName, s: cname(h.classId) + ', sent home from ' + pn(h.fromPeriod), b: line('Reason', esc(h.reason + (h.note ? '. ' + h.note : ''))) + line('Recorded by', esc(h.recordedBy + ' at ' + h.time)) + line('Parent email', h.emailed ? 'Sent' : h.hasEmail ? 'Not sent' : 'No email address on file'), btn: mailEnd(h) ? 'Email parent' : '', till: mailEnd(h), extra: h.canUndo ? '<button type="button" class="sec2" data-uh="' + esc(id) + '">Undo sent home</button>' : '', ok: function () { save('emailParent', [id], function (x) { shut(); toast('Emailed ' + x.to); loadA(); }); } });
   },
 
   'new': function () {
@@ -688,7 +691,7 @@ var FORM = {
   find: function () { S.q = ''; show({ t: 'Find', b: '<input type="search" id="q" autocomplete="off" placeholder="Student, teacher or class" aria-label="Student, teacher or class"><div id="found"></div>' }); $('q').focus(); },
   home: function () { studentForm('Send a student home', function () { F.period = String(cur() === null || cur() === reg() ? (A.periods.filter(function (p) { return !p.reg && !ended(p.p); })[0] || { p: '' }).p : cur()); return fld('From', opts('period', slots().filter(function (p) { return !p.reg; }).map(function (p) { return [String(p.p), 'P' + p.p + ', ' + p.from]; }))) + fld('Reason', opts('why', ['Illness', 'Parent request', 'Family emergency', 'Other'])) + fld('', area('nt', 'Note (optional)')) + '<p class="hint">The rest of the day is marked Excused. No email goes to the parent until you press Email parent.</p>'; }, 'Send home', function (st) {
     if (!F.period) return perr('Choose the period.'); if (!F.why) return perr('Choose a reason.');
-    save('sendHome', [st.studentId, A.date, F.period, F.why, val('nt')], function (r) { loadA(); show({ t: nice(r.studentName), s: 'Sent home from ' + pn(F.period), b: '<p>Recorded. ' + (r.lessonsUpdated ? pl(r.lessonsUpdated, 'lesson is', 'lessons are') + ' marked Excused.' : 'There are no more lessons today.') + '</p>', btn: 'Email parent', extra: '<button type="button" class="sec2" data-x="1">Close</button>', ok: function () { save('emailParent', [st.studentId], function (x) { shut(); toast('Emailed ' + x.to); loadA(); }); } }); });
+    save('sendHome', [st.studentId, A.date, F.period, F.why, val('nt')], function (r) { loadA(); show({ t: nice(r.studentName), s: 'Sent home from ' + pn(F.period), b: '<p>Recorded. ' + (r.lessonsUpdated ? pl(r.lessonsUpdated, 'lesson is', 'lessons are') + ' marked Excused.' : 'There are no more lessons today.') + '</p>' + (r.mailLeft ? '<p class="hint">You can email the parent for the next ' + r.mailLeft + ' minutes.</p>' : ''), btn: r.mailLeft ? 'Email parent' : '', till: Date.now() + (r.mailLeft || 0) * 60000, extra: '<button type="button" class="sec2" data-x="1">Close</button>', ok: function () { save('emailParent', [st.studentId], function (x) { shut(); toast('Emailed ' + x.to); loadA(); }); } }); });
   }); },
   leave: function () { studentForm('Grant official leave', function () { return '<div class="r2">' + fld('From', '<input type="date" id="d1" value="' + A.date + '">') + fld('To', '<input type="date" id="d2" value="' + A.date + '">') + '</div>' + fld('Reason', opts('why', [['School representation (sports/inter-school)', 'School representation'], ['National representation', 'National representation'], ['Parent-requested authorised release', 'Parent request'], ['Other approved leave', 'Other']])); }, 'Grant leave', function (st) {
     var a = val('d1'), b = val('d2'); if (!a || !b) return perr('Choose both dates.'); if (b < a) return perr('The last day is before the first day.'); if (!F.why) return perr('Choose a reason.');
@@ -848,6 +851,12 @@ function clean() {
 var last = Date.now();
 function idle() { return on_ && el && !el.hidden && !document.hidden && !P && !busy && !S.op && !Object.keys(RS).some(function (k) { return RS[k].busy; }); }
 function fresh(ms) { if (!idle() || Date.now() - last < ms) return; last = Date.now(); loadA(); setTimeout(loadF, 900 + Math.random() * 2000); setTimeout(loadW, 2500 + Math.random() * 3000); setTimeout(loadE, 5000); setTimeout(loadB, 1500 + Math.random() * 2000); }
+/** Takes away an Email parent button when its time is over, also in an open window. */
+setInterval(function () {
+  if (busy) return;
+  [].forEach.call(document.querySelectorAll('[data-till]'), function (b) { if (Date.now() >= +b.dataset.till) b.remove(); });
+  if (P && P.till && Date.now() >= P.till) { var b = document.querySelector('[data-ok]'); P.till = 0; if (b) b.remove(); }
+}, 5000);
 setInterval(function () { if (A && idle()) { if (!S.moved) S.p = showP(); render(); } fresh(6e5 + Math.random() * 12e4); }, 60000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(12e4); });
 

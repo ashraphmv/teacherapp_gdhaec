@@ -8,7 +8,7 @@ Your Google Site at teacherconnect.gdhaec.edu.mv stays exactly as it is.
 
 - **Report my absence** in the + button: for substitution only, full days. It goes to the HoD and the substitution team. Once accepted, substitutes are chosen in To do, for lessons, the morning register and premises supervision.
 - Home shows who is absent today, without the reason.
-- Smaller text in the blue card on Home.
+- Smaller greeting and blue cards, and one set of text sizes on every screen (top of app.css).
 
 ## Version 2.2
 
